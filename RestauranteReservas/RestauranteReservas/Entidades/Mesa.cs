@@ -11,5 +11,6 @@ namespace RestauranteReservas.Entidades
         public string Ubicacion { get; set; } = "";
         public bool Disponible { get; set; } = true;
         public bool EstaReservada { get; set; } = false;
+        public string? Estado { get; internal set; }
     }
 }

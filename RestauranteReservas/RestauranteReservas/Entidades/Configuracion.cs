@@ -1,19 +1,20 @@
-﻿using System.Drawing;
+﻿using System;
 
-namespace RestauranteReservas.RestauranteReservas.Entidades
+namespace RestauranteReservas.Entidades
 {
-    public static class Configuracion
+    public class Configuracion
     {
-        //  Colores de las mesas
-        public static Color ColorDisponible => Color.LightGreen;
-        public static Color ColorReservada => Color.LightGoldenrodYellow;
-        public static Color ColorFueraDeServicio => Color.LightCoral;
-
-        //  Horarios de atención
-        public static TimeSpan HoraApertura => new TimeSpan(11, 0, 0);
-        public static TimeSpan HoraCierre => new TimeSpan(21, 0, 0);
-
-        //  Duración máxima de una reserva
-        public static int DuracionMaximaMinutos => 120;
+        public int Id { get; set; } = 1;
+        public string NombreRestaurante { get; set; } = "El Sabor de Nidia";
+        public string ColorFondo { get; set; } = "#F4F6F9";
+        public string ColorDisponible { get; set; } = "#2E7D32";
+        public string ColorOcupada { get; set; } = "#C62828";
+        public string ColorFueraServicio { get; set; } = "#757575";
+        public TimeSpan HoraApertura { get; set; } = new TimeSpan(11, 0, 0);
+        public TimeSpan HoraCierre { get; set; } = new TimeSpan(22, 0, 0);
+        public int DuracionMaximaMinutos { get; set; } = 120;
+        public decimal PrecioReserva { get; set; } = 5000m;
+        public decimal PorcentajeServicio { get; set; } = 10m;
+        public decimal PorcentajeIva { get; set; } = 13m;
     }
 }

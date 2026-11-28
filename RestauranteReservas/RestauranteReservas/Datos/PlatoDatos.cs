@@ -27,15 +27,20 @@ namespace RestauranteReservas.Datos
                 using (var cn = Conexion.ObtenerConexion())
                 {
                     cn.Open();
-                    string sql = @"SELECT p.id, p.nombre, p.descripcion, p.precio,
-                                          p.tiempo_preparacion, p.disponible,
-                                          p.categoria_id, c.nombre AS categoria
-                                   FROM plato p
-                                   JOIN categoria_plato c ON c.id = p.categoria_id
-                                   ORDER BY c.nombre, p.nombre;";
+                    const string sql = @"SELECT p.id, p.nombre, p.descripcion, p.precio,
+                                                p.tiempo_preparacion, p.disponible,
+                                                p.categoria_id, c.nombre AS categoria
+                                         FROM plato p
+                                         JOIN categoria_plato c ON c.id = p.categoria_id
+                                         ORDER BY c.nombre, p.nombre;";
                     using (var cmd = new MySqlCommand(sql, cn))
                     using (var leer = cmd.ExecuteReader())
-                        while (leer.Read()) lista.Add(LeerFila(leer));
+                    {
+                        while (leer.Read())
+                        {
+                            lista.Add(LeerFila(leer));
+                        }
+                    }
                 }
             }
             catch (MySqlException)
@@ -53,18 +58,23 @@ namespace RestauranteReservas.Datos
                 using (var cn = Conexion.ObtenerConexion())
                 {
                     cn.Open();
-                    string sql = @"SELECT p.id, p.nombre, p.descripcion, p.precio,
-                                          p.tiempo_preparacion, p.disponible,
-                                          p.categoria_id, c.nombre AS categoria
-                                   FROM plato p
-                                   JOIN categoria_plato c ON c.id = p.categoria_id
-                                   WHERE (@solo = 0 OR p.disponible = 1)
-                                   ORDER BY c.nombre, p.nombre;";
+                    const string sql = @"SELECT p.id, p.nombre, p.descripcion, p.precio,
+                                                p.tiempo_preparacion, p.disponible,
+                                                p.categoria_id, c.nombre AS categoria
+                                         FROM plato p
+                                         JOIN categoria_plato c ON c.id = p.categoria_id
+                                         WHERE (@solo = 0 OR p.disponible = 1)
+                                         ORDER BY c.nombre, p.nombre;";
                     using (var cmd = new MySqlCommand(sql, cn))
                     {
                         cmd.Parameters.AddWithValue("@solo", soloDisponibles ? 1 : 0);
                         using (var leer = cmd.ExecuteReader())
-                            while (leer.Read()) lista.Add(LeerFila(leer));
+                        {
+                            while (leer.Read())
+                            {
+                                lista.Add(LeerFila(leer));
+                            }
+                        }
                     }
                 }
             }
@@ -96,7 +106,12 @@ namespace RestauranteReservas.Datos
                         cmd.Parameters.AddWithValue("@cat", categoriaId);
                         cmd.Parameters.AddWithValue("@solo", soloDisponibles ? 1 : 0);
                         using (var leer = cmd.ExecuteReader())
-                            while (leer.Read()) lista.Add(LeerFila(leer));
+                        {
+                            while (leer.Read())
+                            {
+                                lista.Add(LeerFila(leer));
+                            }
+                        }
                     }
                 }
             }
@@ -124,7 +139,9 @@ namespace RestauranteReservas.Datos
                     {
                         cmd.Parameters.AddWithValue("@id", id);
                         using (var leer = cmd.ExecuteReader())
+                        {
                             return leer.Read() ? LeerFila(leer) : null;
+                        }
                     }
                 }
             }
@@ -201,19 +218,23 @@ namespace RestauranteReservas.Datos
             var r = new ResultadoDatos();
             if (string.IsNullOrWhiteSpace(nombre))
             {
-                r.Mensaje = "El nombre del plato es obligatorio."; return r;
+                r.Mensaje = "El nombre del plato es obligatorio.";
+                return r;
             }
             if (precio < 0)
             {
-                r.Mensaje = "El precio no puede ser negativo."; return r;
+                r.Mensaje = "El precio no puede ser negativo.";
+                return r;
             }
             if (categoriaId <= 0)
             {
-                r.Mensaje = "Debe seleccionar la categoría del plato."; return r;
+                r.Mensaje = "Debe seleccionar la categoría del plato.";
+                return r;
             }
             if (ExisteNombre(nombre))
             {
-                r.Mensaje = "Ya existe un plato con ese nombre."; return r;
+                r.Mensaje = "Ya existe un plato con ese nombre.";
+                return r;
             }
 
             try
@@ -235,7 +256,9 @@ namespace RestauranteReservas.Datos
 
                         var resultado = cmd.ExecuteScalar();
                         if (resultado != null)
+                        {
                             r.IdGenerado = Convert.ToInt32(resultado);
+                        }
                         r.Exito = true;
                         r.Mensaje = "OK";
                     }
@@ -261,23 +284,28 @@ namespace RestauranteReservas.Datos
             var r = new ResultadoDatos();
             if (plato == null || plato.Id <= 0)
             {
-                r.Mensaje = "Falta el identificador del plato."; return r;
+                r.Mensaje = "Falta el identificador del plato.";
+                return r;
             }
             if (string.IsNullOrWhiteSpace(plato.Nombre))
             {
-                r.Mensaje = "El nombre del plato es obligatorio."; return r;
+                r.Mensaje = "El nombre del plato es obligatorio.";
+                return r;
             }
             if (plato.Precio < 0)
             {
-                r.Mensaje = "El precio no puede ser negativo."; return r;
+                r.Mensaje = "El precio no puede ser negativo.";
+                return r;
             }
             if (plato.CategoriaId <= 0)
             {
-                r.Mensaje = "Debe seleccionar la categoría del plato."; return r;
+                r.Mensaje = "Debe seleccionar la categoría del plato.";
+                return r;
             }
             if (ExisteNombre(plato.Nombre, plato.Id))
             {
-                r.Mensaje = "Ya existe otro plato con ese nombre."; return r;
+                r.Mensaje = "Ya existe otro plato con ese nombre.";
+                return r;
             }
 
             try
@@ -323,8 +351,10 @@ namespace RestauranteReservas.Datos
             var r = new ResultadoDatos();
             if (platoId <= 0)
             {
-                r.Mensaje = "Falta el identificador del plato."; return r;
+                r.Mensaje = "Falta el identificador del plato.";
+                return r;
             }
+
             try
             {
                 using (var cn = Conexion.ObtenerConexion())
@@ -361,3 +391,15 @@ namespace RestauranteReservas.Datos
                 }
             }
             catch (MySqlException ex)
+            {
+                r.Mensaje = "MySQL " + ex.Number + ": " + ex.Message;
+            }
+            catch (Exception ex)
+            {
+                r.Mensaje = ex.Message;
+            }
+
+            return r;
+        }
+    }
+}

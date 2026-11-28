@@ -1,51 +1,70 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using RestauranteReservas.RestauranteReservas.Entidades;
+using RestauranteReservas.Datos;
+using RestauranteReservas.Entidades;
 
-namespace RestauranteReservas.RestauranteReservas.Logica
+namespace RestauranteReservas.Logica
 {
     public static class ReservaLogica
     {
-        public static string ValidarReserva(Reserva reserva, int capacidadMesa, List<Reserva> reservasExistentes)
+        public static TimeSpan HoraApertura { get; set; } = new TimeSpan(11, 0, 0);
+        public static TimeSpan HoraCierre { get; set; } = new TimeSpan(22, 0, 0);
+        public static int DuracionMaximaMinutos { get; set; } = 120;
+
+        public static string ValidarReserva(Reserva reserva, int capacidadMesa, int reservaIdExcluir = 0)
         {
-            // Regla 1: Ningún dato vacío
-            if (reserva == null)
-                return " La reserva no puede estar vacía.";
-            if (reserva.Fecha == DateTime.MinValue)
-                return " Debe seleccionar una fecha.";
-            if (reserva.CantidadPersonas <= 0)
-                return " La cantidad de personas debe ser mayor a 0.";
+            // 1. Campos obligatorios
+            if (reserva == null || reserva.MesaId <= 0 || reserva.CantidadPersonas <= 0)
+            {
+                return "Ningún dato obligatorio puede estar vacío.";
+            }
 
-            // Regla 2: NO se puede reservar en fecha u hora pasada
-            DateTime fechaHoraReserva = reserva.Fecha.Date.Add(reserva.HoraInicio);
-            if (fechaHoraReserva < DateTime.Now)
-                return " No puede hacer reservas en fechas u horas que ya pasaron.";
+            // 2. Fecha y hora no pueden estar en el pasado
+            DateTime inicioCompleto = reserva.Fecha.Date.Add(reserva.HoraInicio);
+            if (reserva.Fecha.Date < DateTime.Today ||
+                (reserva.Fecha.Date == DateTime.Today && inicioCompleto < DateTime.Now))
+            {
+                return "La fecha y la hora no pueden estar en el pasado.";
+            }
 
-            // Regla 3: Hora fin debe ser mayor a hora inicio
+            // 3. Hora de fin debe ser posterior a la hora de inicio
             if (reserva.HoraFin <= reserva.HoraInicio)
-                return " La hora de fin debe ser posterior a la hora de inicio.";
+            {
+                return "La hora de fin debe ser posterior a la hora de inicio.";
+            }
 
-            // Regla 4: Dentro del horario de atención
-            if (reserva.HoraInicio < Configuracion.HoraApertura || reserva.HoraFin > Configuracion.HoraCierre)
-                return $" El horario de atención es de {Configuracion.HoraApertura:hh\\:mm} a {Configuracion.HoraCierre:hh\\:mm}.";
+            // 4. Dentro del horario de atención
+            if (reserva.HoraInicio < HoraApertura || reserva.HoraFin > HoraCierre)
+            {
+                return $"La reserva debe estar dentro del horario de atención ({HoraApertura:hh\\:mm} a {HoraCierre:hh\\:mm}).";
+            }
 
-            // Regla 5: Duración no excede el máximo
-            TimeSpan duracion = reserva.HoraFin - reserva.HoraInicio;
-            if (duracion.TotalMinutes > Configuracion.DuracionMaximaMinutos)
-                return $" La reserva no puede durar más de {Configuracion.DuracionMaximaMinutos / 60} horas.";
+            // 5. Duración máxima configurada
+            double duracionMinutos = (reserva.HoraFin - reserva.HoraInicio).TotalMinutes;
+            if (duracionMinutos > DuracionMaximaMinutos)
+            {
+                return $"La duración no puede superar la duración máxima configurada ({DuracionMaximaMinutos} minutos).";
+            }
 
-            // Regla 6: No superar la capacidad de la mesa
+            // 6. Cantidad de personas no supera capacidad de la mesa
             if (reserva.CantidadPersonas > capacidadMesa)
-                return $" Esta mesa solo tiene capacidad para {capacidadMesa} personas.";
+            {
+                return $"La cantidad de personas ({reserva.CantidadPersonas}) no puede superar la capacidad de la mesa ({capacidadMesa}).";
+            }
 
-            // Regla 7: No chocar con otra reserva
-            bool hayChoque = reservasExistentes.Any(r =>
-                reserva.HoraInicio < r.HoraFin && reserva.HoraFin > r.HoraInicio);
+            // 7. Regla de disponibilidad (sin choque con reservas activas)
+            bool hayChoque = ReservaDatos.ExisteConflictoHorario(
+                reserva.MesaId,
+                reserva.Fecha.Date,
+                reserva.HoraInicio,
+                reserva.HoraFin,
+                reservaIdExcluir);
+
             if (hayChoque)
-                return " Esta mesa ya tiene una reserva en ese horario.";
+            {
+                return "El rango de horas choca con otra reserva activa de la misma mesa.";
+            }
 
-            return ""; //  Todo correcto
+            return string.Empty;
         }
     }
 }

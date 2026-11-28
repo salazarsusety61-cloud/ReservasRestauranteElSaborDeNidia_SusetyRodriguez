@@ -1,16 +1,43 @@
-﻿namespace RestauranteReservas.RestauranteReservas.Presentacion
+﻿using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace RestauranteReservas.Presentacion
 {
     partial class FrmPlano
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
-        private System.ComponentModel.IContainer components = null;
+        private System.ComponentModel.IContainer? components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+        private Panel pnlControles;
+        private Label lblFecha;
+        private DateTimePicker dtpFecha;
+        private Label lblInicio;
+        private DateTimePicker dtpHoraInicio;
+        private Label lblFin;
+        private DateTimePicker dtpHoraFin;
+        private Button btnRefrescar;
+
+        private Panel pnlPlano;
+        private Button mesa01;
+        private Button mesa02;
+        private Button mesa03;
+        private Button mesa04;
+        private Button mesa05;
+        private Button mesa06;
+        private Button mesa07;
+        private Button mesa08;
+        private Button mesa09;
+        private Button mesa010;
+        private Button mesaTemplate;
+
+        private Panel pnlLeyenda;
+        private PropertyGrid propMesaSelec;
+        private ToolStrip toolStripEdicion;
+        private Button btnAgregar;
+        private Button btnEliminar;
+        private Button btnGuardar;
+        private Button btnCerrarEdicion;
+
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -22,344 +49,344 @@
 
         #region Windows Form Designer generated code
 
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
-            lblTitulo = new Label();
-            label1 = new Label();
-            lblLeyenda = new Label();
+            pnlControles = new Panel();
             lblFecha = new Label();
             dtpFecha = new DateTimePicker();
-            lblHasta = new Label();
-            dateTimePicker1 = new DateTimePicker();
-            btnVerReservas = new Button();
-            btnActualizar = new Button();
-            btnRegresar = new Button();
-            btnCerrarSeccion = new Button();
-            btnMesa1 = new Button();
-            btnMesa2 = new Button();
-            btnMesa4 = new Button();
-            btnMesa3 = new Button();
-            lblMesa5 = new Button();
-            btnMesa10 = new Button();
-            btnMesa6 = new Button();
-            btnMesa7 = new Button();
-            btnMesa9 = new Button();
-            btnMesa8 = new Button();
-            lblBarra = new Label();
-            lblCocina = new Label();
-            flpMesas = new FlowLayoutPanel();
-            flpMesas.SuspendLayout();
-           
+            lblInicio = new Label();
+            dtpHoraInicio = new DateTimePicker();
+            lblFin = new Label();
+            dtpHoraFin = new DateTimePicker();
+            btnRefrescar = new Button();
+            btnAgregar = new Button();
+            btnEliminar = new Button();
+            btnGuardar = new Button();
+            btnCerrarEdicion = new Button();
+            pnlPlano = new Panel();
+            mesa01 = new Button();
+            mesa02 = new Button();
+            mesa03 = new Button();
+            mesa04 = new Button();
+            mesa05 = new Button();
+            mesa06 = new Button();
+            mesa07 = new Button();
+            mesa08 = new Button();
+            mesa09 = new Button();
+            mesa010 = new Button();
+            mesaTemplate = new Button();
+            pnlLeyenda = new Panel();
+            propMesaSelec = new PropertyGrid();
+            toolStripEdicion = new ToolStrip();
+            lblAyuda = new ToolStripLabel();
+            pnlLateral = new Panel();
+            pnlControles.SuspendLayout();
+            pnlPlano.SuspendLayout();
+            toolStripEdicion.SuspendLayout();
+            pnlLateral.SuspendLayout();
+            SuspendLayout();
             // 
-            // lblTitulo
+            // pnlControles
             // 
-            lblTitulo.AutoSize = true;
-            lblTitulo.Font = new Font("Segoe UI", 16.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblTitulo.Location = new Point(350, 20);
-            lblTitulo.Name = "lblTitulo";
-            lblTitulo.Size = new Size(242, 38);
-            lblTitulo.TabIndex = 0;
-            lblTitulo.Text = "El Sabor de Nidia";
-            lblTitulo.TextAlign = ContentAlignment.MiddleCenter;
-            // 
-            // label1
-            // 
-            label1.AutoSize = true;
-            label1.Location = new Point(70, 2233);
-            label1.Name = "label1";
-            label1.Size = new Size(50, 20);
-            label1.TabIndex = 1;
-            label1.Text = "label1";
-            // 
-            // lblLeyenda
-            // 
-            lblLeyenda.AutoSize = true;
-            lblLeyenda.Location = new Point(34, 570);
-            lblLeyenda.Name = "lblLeyenda";
-            lblLeyenda.Size = new Size(335, 20);
-            lblLeyenda.TabIndex = 2;
-            lblLeyenda.Text = "\U0001f7e2 Disponible\U0001f7e1 Reservada🔴 Fuera de servicio";
+            pnlControles.BackColor = Color.FromArgb(245, 246, 248);
+            pnlControles.Controls.Add(lblFecha);
+            pnlControles.Controls.Add(dtpFecha);
+            pnlControles.Controls.Add(lblInicio);
+            pnlControles.Controls.Add(dtpHoraInicio);
+            pnlControles.Controls.Add(lblFin);
+            pnlControles.Controls.Add(dtpHoraFin);
+            pnlControles.Controls.Add(btnRefrescar);
+            pnlControles.Controls.Add(btnAgregar);
+            pnlControles.Controls.Add(btnEliminar);
+            pnlControles.Controls.Add(btnGuardar);
+            pnlControles.Controls.Add(btnCerrarEdicion);
+            pnlControles.Dock = DockStyle.Top;
+            pnlControles.Location = new Point(0, 0);
+            pnlControles.Name = "pnlControles";
+            pnlControles.Size = new Size(1160, 60);
+            pnlControles.TabIndex = 0;
             // 
             // lblFecha
             // 
             lblFecha.AutoSize = true;
-            lblFecha.Location = new Point(640, 80);
+            lblFecha.Location = new Point(16, 20);
             lblFecha.Name = "lblFecha";
             lblFecha.Size = new Size(50, 20);
-            lblFecha.TabIndex = 3;
+            lblFecha.TabIndex = 0;
             lblFecha.Text = "Fecha:";
             // 
             // dtpFecha
             // 
-            dtpFecha.Format = DateTimePickerFormat.Time;
-            dtpFecha.Location = new Point(695, 75);
+            dtpFecha.Format = DateTimePickerFormat.Short;
+            dtpFecha.Location = new Point(66, 16);
             dtpFecha.Name = "dtpFecha";
-            dtpFecha.Size = new Size(78, 27);
-            dtpFecha.TabIndex = 4;
+            dtpFecha.Size = new Size(115, 27);
+            dtpFecha.TabIndex = 1;
             // 
-            // lblHasta
+            // lblInicio
             // 
-            lblHasta.AutoSize = true;
-            lblHasta.Location = new Point(640, 173);
-            lblHasta.Name = "lblHasta";
-            lblHasta.Size = new Size(50, 20);
-            lblHasta.TabIndex = 5;
-            lblHasta.Text = "Hasta:";
+            lblInicio.AutoSize = true;
+            lblInicio.Location = new Point(194, 20);
+            lblInicio.Name = "lblInicio";
+            lblInicio.Size = new Size(48, 20);
+            lblInicio.TabIndex = 2;
+            lblInicio.Text = "Inicio:";
             // 
-            // dateTimePicker1
+            // dtpHoraInicio
             // 
-            dateTimePicker1.Format = DateTimePickerFormat.Time;
-            dateTimePicker1.Location = new Point(697, 168);
-            dateTimePicker1.Name = "dateTimePicker1";
-            dateTimePicker1.ShowUpDown = true;
-            dateTimePicker1.Size = new Size(90, 27);
-            dateTimePicker1.TabIndex = 6;
-            dateTimePicker1.ValueChanged += dateTimePicker1_ValueChanged;
+            dtpHoraInicio.Format = DateTimePickerFormat.Time;
+            dtpHoraInicio.Location = new Point(238, 16);
+            dtpHoraInicio.Name = "dtpHoraInicio";
+            dtpHoraInicio.ShowUpDown = true;
+            dtpHoraInicio.Size = new Size(95, 27);
+            dtpHoraInicio.TabIndex = 2;
             // 
-            // btnVerReservas
+            // lblFin
             // 
-            btnVerReservas.Location = new Point(640, 227);
-            btnVerReservas.Name = "btnVerReservas";
-            btnVerReservas.Size = new Size(230, 40);
-            btnVerReservas.TabIndex = 7;
-            btnVerReservas.Text = "Ver Reservas de Mesa";
-            btnVerReservas.UseVisualStyleBackColor = true;
-            btnVerReservas.Click += btnVerReservas_Click;
+            lblFin.AutoSize = true;
+            lblFin.Location = new Point(346, 20);
+            lblFin.Name = "lblFin";
+            lblFin.Size = new Size(31, 20);
+            lblFin.TabIndex = 3;
+            lblFin.Text = "Fin:";
             // 
-            // btnActualizar
+            // dtpHoraFin
             // 
-            btnActualizar.Location = new Point(415, 560);
-            btnActualizar.Name = "btnActualizar";
-            btnActualizar.Size = new Size(100, 40);
-            btnActualizar.TabIndex = 8;
-            btnActualizar.Text = "Actualizar";
-            btnActualizar.UseVisualStyleBackColor = true;
-            btnActualizar.Click += btnActualizar_Cilck;
+            dtpHoraFin.Format = DateTimePickerFormat.Time;
+            dtpHoraFin.Location = new Point(376, 16);
+            dtpHoraFin.Name = "dtpHoraFin";
+            dtpHoraFin.ShowUpDown = true;
+            dtpHoraFin.Size = new Size(95, 27);
+            dtpHoraFin.TabIndex = 3;
+            dtpHoraFin.ValueChanged += dtpHoraFin_ValueChanged;
             // 
-            // btnRegresar
+            // btnRefrescar
             // 
-            btnRegresar.Location = new Point(550, 560);
-            btnRegresar.Name = "btnRegresar";
-            btnRegresar.Size = new Size(100, 40);
-            btnRegresar.TabIndex = 9;
-            btnRegresar.Text = "Regresar";
-            btnRegresar.UseVisualStyleBackColor = true;
-            btnRegresar.Click += btnRegresar_Click;
+            btnRefrescar.Location = new Point(485, 15);
+            btnRefrescar.Name = "btnRefrescar";
+            btnRefrescar.Size = new Size(105, 29);
+            btnRefrescar.TabIndex = 4;
+            btnRefrescar.Text = "Actualizar";
+            btnRefrescar.UseVisualStyleBackColor = true;
+            btnRefrescar.Click += btnRefrescar_Click;
             // 
-            // btnCerrarSeccion
+            // btnAgregar
             // 
-            btnCerrarSeccion.Location = new Point(740, 560);
-            btnCerrarSeccion.Name = "btnCerrarSeccion";
-            btnCerrarSeccion.Size = new Size(100, 40);
-            btnCerrarSeccion.TabIndex = 10;
-            btnCerrarSeccion.Text = "Cerrar Sesión";
-            btnCerrarSeccion.UseVisualStyleBackColor = true;
-            btnCerrarSeccion.Click += btnCerrarSesion_Click;
+            btnAgregar.Location = new Point(605, 15);
+            btnAgregar.Name = "btnAgregar";
+            btnAgregar.Size = new Size(95, 29);
+            btnAgregar.TabIndex = 5;
+            btnAgregar.Text = "Agregar";
+            btnAgregar.Click += btnAgregar_Click;
             // 
-            // btnMesa1
+            // btnEliminar
             // 
-            btnMesa1.BackColor = Color.LightGreen;
-            btnMesa1.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            btnMesa1.Location = new Point(3, 3);
-            btnMesa1.Name = "btnMesa1";
-            btnMesa1.Size = new Size(90, 90);
-            btnMesa1.TabIndex = 11;
-            btnMesa1.Text = "Mesa 1";
-            btnMesa1.UseVisualStyleBackColor = false;
+            btnEliminar.Location = new Point(706, 15);
+            btnEliminar.Name = "btnEliminar";
+            btnEliminar.Size = new Size(95, 29);
+            btnEliminar.TabIndex = 6;
+            btnEliminar.Text = "Eliminar";
+            btnEliminar.Click += btnEliminar_Click;
             // 
-            // btnMesa2
+            // btnGuardar
             // 
-            btnMesa2.BackColor = Color.LightYellow;
-            btnMesa2.Location = new Point(99, 3);
-            btnMesa2.Name = "btnMesa2";
-            btnMesa2.Size = new Size(90, 90);
-            btnMesa2.TabIndex = 12;
-            btnMesa2.Text = "Mesa 2";
-            btnMesa2.UseVisualStyleBackColor = false;
+            btnGuardar.Location = new Point(807, 15);
+            btnGuardar.Name = "btnGuardar";
+            btnGuardar.Size = new Size(95, 29);
+            btnGuardar.TabIndex = 7;
+            btnGuardar.Text = "Guardar";
+            btnGuardar.Click += btnGuardar_Click;
             // 
-            // btnMesa4
+            // btnCerrarEdicion
             // 
-            btnMesa4.BackColor = Color.LightGreen;
-            btnMesa4.Location = new Point(291, 3);
-            btnMesa4.Name = "btnMesa4";
-            btnMesa4.Size = new Size(90, 90);
-            btnMesa4.TabIndex = 13;
-            btnMesa4.Text = "Mesa 4";
-            btnMesa4.UseVisualStyleBackColor = false;
+            btnCerrarEdicion.Location = new Point(908, 15);
+            btnCerrarEdicion.Name = "btnCerrarEdicion";
+            btnCerrarEdicion.Size = new Size(115, 29);
+            btnCerrarEdicion.TabIndex = 8;
+            btnCerrarEdicion.Text = "Modo Edición";
+            btnCerrarEdicion.Click += btnCerrarEdicion_Click;
             // 
-            // btnMesa3
+            // pnlPlano
             // 
-            btnMesa3.BackColor = Color.LightCoral;
-            btnMesa3.Location = new Point(195, 3);
-            btnMesa3.Name = "btnMesa3";
-            btnMesa3.Size = new Size(90, 90);
-            btnMesa3.TabIndex = 14;
-            btnMesa3.Text = "Mesa 3";
-            btnMesa3.UseVisualStyleBackColor = false;
-            btnMesa3.Click += button2_Click;
+            pnlPlano.AutoScroll = true;
+            pnlPlano.BackColor = Color.White;
+            pnlPlano.BorderStyle = BorderStyle.FixedSingle;
+            pnlPlano.Controls.Add(mesa01);
+            pnlPlano.Controls.Add(mesa02);
+            pnlPlano.Controls.Add(mesa03);
+            pnlPlano.Controls.Add(mesa04);
+            pnlPlano.Controls.Add(mesa05);
+            pnlPlano.Controls.Add(mesa06);
+            pnlPlano.Controls.Add(mesa07);
+            pnlPlano.Controls.Add(mesa08);
+            pnlPlano.Controls.Add(mesa09);
+            pnlPlano.Controls.Add(mesa010);
+            pnlPlano.Controls.Add(mesaTemplate);
+            pnlPlano.Dock = DockStyle.Fill;
+            pnlPlano.Location = new Point(0, 60);
+            pnlPlano.Name = "pnlPlano";
+            pnlPlano.Size = new Size(1160, 575);
+            pnlPlano.TabIndex = 0;
             // 
-            // lblMesa5
+            // mesa01
             // 
-            lblMesa5.BackColor = Color.LightYellow;
-            lblMesa5.Location = new Point(387, 3);
-            lblMesa5.Name = "lblMesa5";
-            lblMesa5.Size = new Size(90, 90);
-            lblMesa5.TabIndex = 15;
-            lblMesa5.Text = "Mesa 5";
-            lblMesa5.UseVisualStyleBackColor = false;
+            mesa01.Location = new Point(0, 0);
+            mesa01.Name = "mesa01";
+            mesa01.Size = new Size(75, 23);
+            mesa01.TabIndex = 0;
             // 
-            // btnMesa10
+            // mesa02
             // 
-            btnMesa10.BackColor = Color.LightGreen;
-            btnMesa10.Location = new Point(387, 99);
-            btnMesa10.Name = "btnMesa10";
-            btnMesa10.Size = new Size(90, 90);
-            btnMesa10.TabIndex = 16;
-            btnMesa10.Text = "Mesa 10";
-            btnMesa10.UseVisualStyleBackColor = false;
+            mesa02.Location = new Point(0, 0);
+            mesa02.Name = "mesa02";
+            mesa02.Size = new Size(75, 23);
+            mesa02.TabIndex = 1;
             // 
-            // btnMesa6
+            // mesa03
             // 
-            btnMesa6.BackColor = Color.LightGreen;
-            btnMesa6.Location = new Point(3, 99);
-            btnMesa6.Name = "btnMesa6";
-            btnMesa6.Size = new Size(90, 90);
-            btnMesa6.TabIndex = 17;
-            btnMesa6.Text = "Mesa 6";
-            btnMesa6.UseVisualStyleBackColor = false;
+            mesa03.Location = new Point(0, 0);
+            mesa03.Name = "mesa03";
+            mesa03.Size = new Size(75, 23);
+            mesa03.TabIndex = 2;
             // 
-            // btnMesa7
+            // mesa04
             // 
-            btnMesa7.BackColor = Color.LightYellow;
-            btnMesa7.Location = new Point(99, 99);
-            btnMesa7.Name = "btnMesa7";
-            btnMesa7.Size = new Size(90, 90);
-            btnMesa7.TabIndex = 18;
-            btnMesa7.Text = "Mesa 7";
-            btnMesa7.UseVisualStyleBackColor = false;
+            mesa04.Location = new Point(0, 0);
+            mesa04.Name = "mesa04";
+            mesa04.Size = new Size(75, 23);
+            mesa04.TabIndex = 3;
             // 
-            // btnMesa9
+            // mesa05
             // 
-            btnMesa9.BackColor = Color.LightYellow;
-            btnMesa9.Location = new Point(291, 99);
-            btnMesa9.Name = "btnMesa9";
-            btnMesa9.Size = new Size(90, 90);
-            btnMesa9.TabIndex = 19;
-            btnMesa9.Text = "Mesa 9";
-            btnMesa9.UseVisualStyleBackColor = false;
-            btnMesa9.Click += btnMesa9_Click;
+            mesa05.Location = new Point(0, 0);
+            mesa05.Name = "mesa05";
+            mesa05.Size = new Size(75, 23);
+            mesa05.TabIndex = 4;
             // 
-            // btnMesa8
+            // mesa06
             // 
-            btnMesa8.BackColor = Color.LightCoral;
-            btnMesa8.Location = new Point(195, 99);
-            btnMesa8.Name = "btnMesa8";
-            btnMesa8.Size = new Size(90, 90);
-            btnMesa8.TabIndex = 20;
-            btnMesa8.Text = "Mesa 8";
-            btnMesa8.UseVisualStyleBackColor = false;
-            btnMesa8.Click += btnMesa8_Click;
+            mesa06.Location = new Point(0, 0);
+            mesa06.Name = "mesa06";
+            mesa06.Size = new Size(75, 23);
+            mesa06.TabIndex = 5;
             // 
-            // lblBarra
+            // mesa07
             // 
-            lblBarra.AutoSize = true;
-            lblBarra.BackColor = Color.IndianRed;
-            lblBarra.Location = new Point(3, 192);
-            lblBarra.Name = "lblBarra";
-            lblBarra.Size = new Size(56, 20);
-            lblBarra.TabIndex = 21;
-            lblBarra.Text = "BARRA";
-            lblBarra.Click += lblBarra_Click;
+            mesa07.Location = new Point(0, 0);
+            mesa07.Name = "mesa07";
+            mesa07.Size = new Size(75, 23);
+            mesa07.TabIndex = 6;
             // 
-            // lblCocina
+            // mesa08
             // 
-            lblCocina.AutoSize = true;
-            lblCocina.BackColor = Color.RosyBrown;
-            lblCocina.Location = new Point(483, 96);
-            lblCocina.Name = "lblCocina";
-            lblCocina.Size = new Size(63, 20);
-            lblCocina.TabIndex = 22;
-            lblCocina.Text = "COCINA";
+            mesa08.Location = new Point(0, 0);
+            mesa08.Name = "mesa08";
+            mesa08.Size = new Size(75, 23);
+            mesa08.TabIndex = 7;
             // 
-            // flpMesas
+            // mesa09
             // 
-            flpMesas.AutoScroll = true;
-            flpMesas.Controls.Add(btnMesa1);
-            flpMesas.Controls.Add(btnMesa2);
-            flpMesas.Controls.Add(btnMesa3);
-            flpMesas.Controls.Add(btnMesa4);
-            flpMesas.Controls.Add(lblMesa5);
-            flpMesas.Controls.Add(btnMesa6);
-            flpMesas.Controls.Add(btnMesa7);
-            flpMesas.Controls.Add(btnMesa8);
-            flpMesas.Controls.Add(btnMesa9);
-            flpMesas.Controls.Add(btnMesa10);
-            flpMesas.Controls.Add(lblCocina);
-            flpMesas.Controls.Add(lblBarra);
-            flpMesas.Location = new Point(34, 80);
-            flpMesas.Name = "flpMesas";
-            flpMesas.Size = new Size(571, 467);
-            flpMesas.TabIndex = 23;
-            flpMesas.Paint += flpMesas_Paint;
+            mesa09.Location = new Point(0, 0);
+            mesa09.Name = "mesa09";
+            mesa09.Size = new Size(75, 23);
+            mesa09.TabIndex = 8;
+            // 
+            // mesa010
+            // 
+            mesa010.Location = new Point(0, 0);
+            mesa010.Name = "mesa010";
+            mesa010.Size = new Size(75, 23);
+            mesa010.TabIndex = 9;
+            // 
+            // mesaTemplate
+            // 
+            mesaTemplate.Location = new Point(0, 0);
+            mesaTemplate.Name = "mesaTemplate";
+            mesaTemplate.Size = new Size(75, 23);
+            mesaTemplate.TabIndex = 10;
+            mesaTemplate.Visible = false;
+            mesaTemplate.Click += mesaTemplate_Click;
+            // 
+            // pnlLeyenda
+            // 
+            pnlLeyenda.BorderStyle = BorderStyle.FixedSingle;
+            pnlLeyenda.Dock = DockStyle.Top;
+            pnlLeyenda.Location = new Point(0, 0);
+            pnlLeyenda.Name = "pnlLeyenda";
+            pnlLeyenda.Size = new Size(200, 120);
+            pnlLeyenda.TabIndex = 1;
+            pnlLeyenda.Paint += pnlLeyenda_Paint;
+            // 
+            // propMesaSelec
+            // 
+            propMesaSelec.BackColor = SystemColors.Control;
+            propMesaSelec.Dock = DockStyle.Fill;
+            propMesaSelec.Location = new Point(0, 120);
+            propMesaSelec.Name = "propMesaSelec";
+            propMesaSelec.Size = new Size(200, 0);
+            propMesaSelec.TabIndex = 0;
+            propMesaSelec.Click += propMesaSelec_Click;
+            // 
+            // toolStripEdicion
+            // 
+            toolStripEdicion.Dock = DockStyle.Bottom;
+            toolStripEdicion.ImageScalingSize = new Size(20, 20);
+            toolStripEdicion.Items.AddRange(new ToolStripItem[] { lblAyuda });
+            toolStripEdicion.Location = new Point(0, 635);
+            toolStripEdicion.Name = "toolStripEdicion";
+            toolStripEdicion.Size = new Size(1160, 25);
+            toolStripEdicion.TabIndex = 2;
+            // 
+            // lblAyuda
+            // 
+            lblAyuda.Name = "lblAyuda";
+            lblAyuda.Size = new Size(417, 22);
+            lblAyuda.Text = "Clic en mesa para reservar | En edición: flechas o propiedades";
+            // 
+            // pnlLateral
+            // 
+            pnlLateral.Controls.Add(propMesaSelec);
+            pnlLateral.Controls.Add(pnlLeyenda);
+            pnlLateral.Location = new Point(0, 0);
+            pnlLateral.Name = "pnlLateral";
+            pnlLateral.Size = new Size(200, 100);
+            pnlLateral.TabIndex = 1;
             // 
             // FrmPlano
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(882, 706);
-            Controls.Add(flpMesas);
-            Controls.Add(btnCerrarSeccion);
-            Controls.Add(btnRegresar);
-            Controls.Add(btnActualizar);
-            Controls.Add(btnVerReservas);
-            Controls.Add(dateTimePicker1);
-            Controls.Add(lblHasta);
-            Controls.Add(dtpFecha);
-            Controls.Add(lblFecha);
-            Controls.Add(lblLeyenda);
-            Controls.Add(label1);
-            Controls.Add(lblTitulo);
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            MinimizeBox = false;
+            ClientSize = new Size(1160, 660);
+            Controls.Add(pnlPlano);
+            Controls.Add(pnlLateral);
+            Controls.Add(pnlControles);
+            Controls.Add(toolStripEdicion);
+            MinimumSize = new Size(900, 520);
             Name = "FrmPlano";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Plano del Restaurante";
-            Load += FrmPlano_Load;
-            flpMesas.ResumeLayout(false);
-            flpMesas.PerformLayout();
+            pnlControles.ResumeLayout(false);
+            pnlControles.PerformLayout();
+            pnlPlano.ResumeLayout(false);
+            toolStripEdicion.ResumeLayout(false);
+            toolStripEdicion.PerformLayout();
+            pnlLateral.ResumeLayout(false);
             ResumeLayout(false);
             PerformLayout();
         }
 
+        private static void ConfigurarBotonMesa(Button btn, string name, string text, Point loc, Size size, EventHandler handler)
+        {
+            btn.Name = name;
+            btn.Text = text;
+            btn.Location = loc;
+            btn.Size = size;
+            btn.Click += handler;
+        }
+
         #endregion
 
-        private Label lblTitulo;
-        private Label label1;
-        private Label lblLeyenda;
-        private Label lblFecha;
-        private DateTimePicker dtpFecha;
-        private Label lblHasta;
-        private DateTimePicker dateTimePicker1;
-        private Button btnVerReservas;
-        private Button btnActualizar;
-        private Button btnRegresar;
-        private Button btnCerrarSeccion;
-        private Button btnMesa1;
-        private Button btnMesa2;
-        private Button btnMesa4;
-        private Button btnMesa3;
-        private Button lblMesa5;
-        private Button btnMesa10;
-        private Button btnMesa6;
-        private Button btnMesa7;
-        private Button btnMesa9;
-        private Button btnMesa8;
-        private Label lblBarra;
-        private Label lblCocina;
-        private FlowLayoutPanel flpMesas;
+        private ToolStripLabel lblAyuda;
+        private Panel pnlLateral;
     }
 }

@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace RestauranteReservas.RestauranteReservas.Entidades
+namespace RestauranteReservas.Entidades
 {
     public class Usuario
     {

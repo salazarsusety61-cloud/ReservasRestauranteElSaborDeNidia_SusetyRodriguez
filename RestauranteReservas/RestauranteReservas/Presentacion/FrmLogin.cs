@@ -1,7 +1,7 @@
 ﻿using RestauranteReservas.Datos;
 using System;
+using System.Drawing;
 using System.Windows.Forms;
-using static RestauranteReservas.Datos.UsuarioDatos;
 
 namespace RestauranteReservas.Presentacion
 {
@@ -10,7 +10,6 @@ namespace RestauranteReservas.Presentacion
         public FrmLogin()
         {
             InitializeComponent();
-            // Ocultar contraseña
             txtContrasenia.PasswordChar = '●';
         }
 
@@ -19,39 +18,49 @@ namespace RestauranteReservas.Presentacion
             string usuario = txtUsuario.Text.Trim();
             string contrasenia = txtContrasenia.Text;
 
-            // Validar campos vacíos
             if (string.IsNullOrEmpty(usuario) || string.IsNullOrEmpty(contrasenia))
             {
                 lblMensaje.Text = "Complete todos los campos";
-                lblMensaje.ForeColor = System.Drawing.Color.Orange;
+                lblMensaje.ForeColor = Color.Orange;
                 return;
             }
 
             try
             {
-                // ✅ Usamos el método que SÍ existe en tu archivo UsuarioDatos.cs
-                ResultadoLogin resultado = UsuarioDatos.ValidarLogin(usuario, contrasenia);
+                UsuarioDatos.ResultadoLogin resultado = UsuarioDatos.ValidarLogin(usuario, contrasenia);
 
                 if (resultado.Exito)
                 {
-                    lblMensaje.Text = "";
-                    this.Hide();
-                    FrmPlano frmPlano = new FrmPlano();
-                    frmPlano.ShowDialog();
-                    this.Close();
+                    lblMensaje.Text = string.Empty;
+                    Hide();
+                    using (var frmPlano = new FrmPlano())
+                    {
+                        frmPlano.ShowDialog();
+                    }
+                    Show();
+                    txtContrasenia.Clear();
+                    txtUsuario.Focus();
                 }
                 else
                 {
-                    lblMensaje.Text = resultado.Mensaje;
-                    lblMensaje.ForeColor = System.Drawing.Color.Red;
+                    string mensaje = resultado.Mensaje;
+                    if (mensaje.Contains("MySQL", StringComparison.OrdinalIgnoreCase) ||
+                        mensaje.Contains("Unable to connect", StringComparison.OrdinalIgnoreCase) ||
+                        mensaje.Contains("Connect", StringComparison.OrdinalIgnoreCase))
+                    {
+                        mensaje = "No se pudo conectar con la base de datos. Verifique que el servicio de MySQL esté iniciado.";
+                    }
+
+                    lblMensaje.Text = mensaje;
+                    lblMensaje.ForeColor = Color.Red;
                     txtContrasenia.Clear();
                     txtContrasenia.Focus();
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                lblMensaje.Text = "Error: " + ex.Message;
-                lblMensaje.ForeColor = System.Drawing.Color.Red;
+                lblMensaje.Text = "No se pudo conectar con la base de datos. Verifique que el servicio de MySQL esté iniciado.";
+                lblMensaje.ForeColor = Color.Red;
             }
         }
 

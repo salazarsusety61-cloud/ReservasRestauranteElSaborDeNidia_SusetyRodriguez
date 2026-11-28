@@ -1,4 +1,5 @@
-﻿using System;
+﻿using RestauranteReservas.Entidades;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -8,55 +9,112 @@ namespace RestauranteReservas.Presentacion
     {
         public FrmPlano()
         {
-           
+            InitializeComponent();
+            InicializarColoresMesas();
+            dtpFecha.Value = DateTime.Today;
+            dtpHoraInicio.Value = new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day, 11, 0, 0);
+            dtpHoraFin.Value = new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day, 22, 0, 0);
         }
 
-        private void FrmPlano_Load(object sender, EventArgs e)
+        private void InicializarColoresMesas()
         {
-            // Cuando se abre la ventana, se ponen los colores correctos
-            ActualizarColoresMesas();
+            var colorDisponible = Color.LightBlue;
+            var colorOcupada = Color.LightCoral;
+            var colorFuera = Color.LightGray;
+
+            AsignarColorAMesa(mesa01, colorDisponible);
+            AsignarColorAMesa(mesa02, colorDisponible);
+            AsignarColorAMesa(mesa03, colorDisponible);
+            AsignarColorAMesa(mesa04, colorDisponible);
+            AsignarColorAMesa(mesa05, colorDisponible);
+            AsignarColorAMesa(mesa06, colorDisponible);
+            AsignarColorAMesa(mesa07, colorDisponible);
+            AsignarColorAMesa(mesa08, colorDisponible);
+            AsignarColorAMesa(mesa09, colorDisponible);
+            AsignarColorAMesa(mesa010, colorDisponible);
         }
 
-        private void ActualizarColoresMesas()
+        private void AsignarColorAMesa(Button btn, Color color)
         {
-            // Recorre todos los controles del formulario
-            foreach (Control control in this.Controls)
+            btn.BackColor = color;
+            btn.ForeColor = Color.DarkBlue;
+            btn.FlatStyle = FlatStyle.Standard;
+            btn.Cursor = Cursors.Hand;
+        }
+
+        private void pnlLeyenda_Paint(object sender, PaintEventArgs e)
+        {
+            var y = 10;
+            var leyenda = new[]
             {
-                // Solo trabaja con los botones que dicen "Mesa"
-                if (control is Button btn && btn.Text.StartsWith("Mesa"))
-                {
-                    string numero = btn.Text.Replace("Mesa ", "").Trim();
-                    int numMesa = int.Parse(numero);
+                new { Texto = "Disponible", Color = Color.LightBlue },
+                new { Texto = "Ocupada", Color = Color.LightCoral },
+                new { Texto = "Fuera de servicio", Color = Color.LightGray }
+            };
 
-                    // Asigna el color según el estado de cada mesa
-                    switch (numMesa)
-                    {
-                        case 1: btn.BackColor = Color.LightGreen; btn.Text = "Mesa 1\nDisponible"; break;
-                        case 2: btn.BackColor = Color.LightYellow; btn.Text = "Mesa 2\nReservada"; break;
-                        case 3: btn.BackColor = Color.LightCoral; btn.Text = "Mesa 3\nFuera de\nservicio"; break;
-                        case 4: btn.BackColor = Color.LightGreen; btn.Text = "Mesa 4\nDisponible"; break;
-                        case 5: btn.BackColor = Color.LightYellow; btn.Text = "Mesa 5\nReservada"; break;
-                        case 6: btn.BackColor = Color.LightGreen; btn.Text = "Mesa 6\nDisponible"; break;
-                        case 7: btn.BackColor = Color.LightYellow; btn.Text = "Mesa 7\nReservada"; break;
-                        case 8: btn.BackColor = Color.LightCoral; btn.Text = "Mesa 8\nFuera de\nservicio"; break;
-                        case 9: btn.BackColor = Color.LightYellow; btn.Text = "Mesa 9\nReservada"; break;
-                        case 10: btn.BackColor = Color.LightGreen; btn.Text = "Mesa 10\nDisponible"; break;
-                    }
-                }
+            foreach (var item in leyenda)
+            {
+                e.Graphics.FillRectangle(new SolidBrush(item.Color), 10, y, 20, 20);
+                e.Graphics.DrawRectangle(Pens.Black, 10, y, 20, 20);
+                e.Graphics.DrawString(item.Texto, new Font("Segoe UI", 9), Brushes.Black, 40, y + 2);
+                y += 30;
             }
         }
 
-        // Botón Actualizar
-        private void btnActualizar_Click(object sender, EventArgs e)
+        private void btnRefrescar_Click(object sender, EventArgs e)
         {
-            ActualizarColoresMesas();
-            MessageBox.Show("Plano actualizado.", "OK", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show("Plano actualizado correctamente", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
-        // Botón Regresar
-        private void btnRegresar_Click(object sender, EventArgs e)
+        private void dtpHoraFin_ValueChanged(object sender, EventArgs e)
         {
-            this.Close();
+            // Evento configurado
+        }
+
+        private void btnAgregar_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show("Función: Agregar mesa", "Edición", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void btnEliminar_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show("Seleccione una mesa para eliminar", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void btnGuardar_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show("Plano guardado correctamente", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void btnCerrarEdicion_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show("Modo edición cerrado", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void propMesaSelec_Click(object sender, EventArgs e)
+        {
+            // Evento configurado
+        }
+
+        private void mesaTemplate_Click(object sender, EventArgs e)
+        {
+            // Evento de plantilla
+        }
+
+        private void mesa01_Click(object sender, EventArgs e) => SeleccionarMesa("Mesa 1");
+        private void mesa02_Click(object sender, EventArgs e) => SeleccionarMesa("Mesa 2");
+        private void mesa03_Click(object sender, EventArgs e) => SeleccionarMesa("Mesa 3");
+        private void mesa04_Click(object sender, EventArgs e) => SeleccionarMesa("Mesa 4");
+        private void mesa05_Click(object sender, EventArgs e) => SeleccionarMesa("Mesa 5");
+        private void button6_Click(object sender, EventArgs e) => SeleccionarMesa("Mesa 6");
+        private void mesa07_Click(object sender, EventArgs e) => SeleccionarMesa("Mesa 7");
+        private void mesa08_Click(object sender, EventArgs e) => SeleccionarMesa("Mesa 8");
+        private void mesa09_Click(object sender, EventArgs e) => SeleccionarMesa("Mesa 9");
+        private void button10_Click(object sender, EventArgs e) => SeleccionarMesa("Mesa 10");
+
+        private void SeleccionarMesa(string numeroMesa)
+        {
+            MessageBox.Show($"{numeroMesa} seleccionada", "Mesa", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
     }
 }

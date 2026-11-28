@@ -2,12 +2,15 @@
 
 namespace RestauranteReservas.Datos
 {
-    internal class Conexion
+    // Única clase que conoce la cadena de conexión a MySQL.
+    public static class Conexion
     {
+        private const string CadenaConexion =
+            "Server=localhost;Port=3307;Database=restaurante;User ID=root;Password=Uisil2026;";
+
         public static MySqlConnection ObtenerConexion()
         {
-            string cadenaConexion = "server=localhost;database=restaurante;user=root;password=Uisil2026;";
-            return new MySqlConnection(cadenaConexion);
+            return new MySqlConnection(CadenaConexion);
         }
     }
 }

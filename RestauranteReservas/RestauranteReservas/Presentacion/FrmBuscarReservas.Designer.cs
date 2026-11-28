@@ -1,16 +1,9 @@
-﻿namespace RestauranteReservas.RestauranteReservas.Presentacion
+﻿namespace RestauranteReservas.Presentacion
 {
     partial class FrmBuscarReservas
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -22,10 +15,6 @@
 
         #region Windows Form Designer generated code
 
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
             grpFiltros = new GroupBox();
@@ -56,7 +45,6 @@
             grpFiltros.TabIndex = 0;
             grpFiltros.TabStop = false;
             grpFiltros.Text = "Filtros de Búsqueda";
-            grpFiltros.Enter += grpFiltros_Enter;
             // 
             // lblNombreCliente
             // 
@@ -138,7 +126,7 @@
             btnLimpiar.TabIndex = 9;
             btnLimpiar.Text = "Limpiar";
             btnLimpiar.UseVisualStyleBackColor = true;
-            btnLimpiar.Click += button1_Click;
+            btnLimpiar.Click += btnLimpiar_Click;
             // 
             // dgvReservas
             // 
@@ -154,7 +142,6 @@
             dgvReservas.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvReservas.Size = new Size(479, 188);
             dgvReservas.TabIndex = 10;
-            dgvReservas.CellContentClick += dgvReservas_CellContentClick;
             // 
             // grpAcciones
             // 
@@ -164,7 +151,6 @@
             grpAcciones.TabIndex = 11;
             grpAcciones.TabStop = false;
             grpAcciones.Text = "Acciones";
-            grpAcciones.Enter += grpAcciones_Enter;
             // 
             // btnVerDetalle
             // 
@@ -194,7 +180,7 @@
             btnCancelar.TabIndex = 14;
             btnCancelar.Text = "Cancelar";
             btnCancelar.UseVisualStyleBackColor = true;
-            btnCancelar.Click += button1_Click_1;
+            btnCancelar.Click += btnCancelar_Click;
             // 
             // btnEliminar
             // 
@@ -204,6 +190,7 @@
             btnEliminar.TabIndex = 15;
             btnEliminar.Text = "Eliminar";
             btnEliminar.UseVisualStyleBackColor = true;
+            btnEliminar.Click += btnEliminar_Click;
             // 
             // btnCerrar
             // 

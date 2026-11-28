@@ -1,49 +1,56 @@
 ﻿using MySqlConnector;
-using RestauranteReservas.Datos;
 using System;
 using System.Collections.Generic;
 
-namespace RestauranteReservas.Entidades
+namespace RestauranteReservas.Datos
 {
-    public class MesaDatos
+    public static class MesaDatos
     {
-        public static List<Mesa> ObtenerTodas()
+        public class FilaMesa
         {
-            var lista = new List<Mesa>();
-            using (var conn = Conexion.ObtenerConexion())
-            {
-                conn.Open();
-                string sql = @"
-                    SELECT id_mesa, numero_mesa, capacidad, forma, disponible,
-                    CASE 
-                        WHEN EXISTS (
-                            SELECT 1 FROM reserva r 
-                            WHERE r.id_mesa = m.id_mesa 
-                            AND r.estado = 'Confirmada' 
-                            AND r.fecha >= CURDATE()
-                        ) THEN 1
-                        ELSE 0
-                    END AS esta_reservada
-                    FROM mesa m
-                    ORDER BY numero_mesa";
+            public int Id;
+            public int Numero;
+            public int Capacidad;
+            public string Forma = "";
+            public int PosicionX;
+            public int PosicionY;
+            public bool FueraServicio;
+        }
 
-                using (var cmd = new MySqlCommand(sql, conn))
-                using (var dr = cmd.ExecuteReader())
+        public static List<FilaMesa> ListarTodas()
+        {
+            var lista = new List<FilaMesa>();
+            try
+            {
+                using (var cn = Conexion.ObtenerConexion())
                 {
-                    while (dr.Read())
+                    cn.Open();
+                    const string sql = @"SELECT id, numero, capacidad, forma,
+                                                posicion_x, posicion_y, fuera_servicio
+                                         FROM mesa
+                                         ORDER BY numero;";
+                    using (var cmd = new MySqlCommand(sql, cn))
+                    using (var leer = cmd.ExecuteReader())
                     {
-                        lista.Add(new Mesa
+                        while (leer.Read())
                         {
-                            Id = dr.GetInt32("id_mesa"),
-                            Numero = dr.GetInt32("numero_mesa"),
-                            Capacidad = dr.GetInt32("capacidad"),
-                            Forma = dr.GetString("forma"),
-                            Disponible = dr.GetBoolean("disponible"),
-                            //  Agrega esta línea
-                            EstaReservada = dr.GetBoolean("esta_reservada")
-                        });
+                            lista.Add(new FilaMesa
+                            {
+                                Id = leer.GetInt32(leer.GetOrdinal("id")),
+                                Numero = leer.GetInt32(leer.GetOrdinal("numero")),
+                                Capacidad = leer.GetInt32(leer.GetOrdinal("capacidad")),
+                                Forma = leer.GetString(leer.GetOrdinal("forma")),
+                                PosicionX = leer.GetInt32(leer.GetOrdinal("posicion_x")),
+                                PosicionY = leer.GetInt32(leer.GetOrdinal("posicion_y")),
+                                FueraServicio = leer.GetBoolean(leer.GetOrdinal("fuera_servicio"))
+                            });
+                        }
                     }
                 }
+            }
+            catch (MySqlException)
+            {
+                lista = new List<FilaMesa>();
             }
             return lista;
         }
