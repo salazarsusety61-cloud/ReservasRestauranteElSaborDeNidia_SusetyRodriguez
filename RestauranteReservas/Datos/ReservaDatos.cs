@@ -1,17 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using MySqlConnector;
-
+ 
 namespace RestauranteReservas.Datos
 {
- 
-    public class ResultadoDatos
-    {
-        public bool Exito;
-        public int IdGenerado;
-        public string Mensaje;
-    }
-
     public static class ReservaDatos
     {
         public class FilaReserva
@@ -27,7 +19,6 @@ namespace RestauranteReservas.Datos
             public int CantidadPersonas;
             public string Observaciones;
             public string Estado;
-            
         }
 
         public static List<FilaReserva> ListarTodas()
@@ -87,7 +78,7 @@ namespace RestauranteReservas.Datos
                 using (var cn = Conexion.ObtenerConexion())
                 {
                     cn.Open();
-                    string sql = @"INSERT INTO reserva 
+                    string sql = @"INSERT INTO reserva
                         (usuario_id, mesa_id, fecha, hora_inicio, hora_fin, cantidad_personas, observaciones, estado)
                         VALUES (@ui, @mi, @f, @hi, @hf, @cp, @obs, 'Confirmada');
                         SELECT LAST_INSERT_ID();";
@@ -127,8 +118,8 @@ namespace RestauranteReservas.Datos
                 using (var cn = Conexion.ObtenerConexion())
                 {
                     cn.Open();
-                    string sql = @"SELECT COUNT(1) FROM reserva 
-                        WHERE mesa_id = @mi AND fecha = @f AND id <> @id 
+                    string sql = @"SELECT COUNT(1) FROM reserva
+                        WHERE mesa_id = @mi AND fecha = @f AND id <> @id
                         AND estado <> 'Cancelada'
                         AND hora_inicio < @hf AND hora_fin > @hi";
                     using (var cmd = new MySqlCommand(sql, cn))
@@ -147,6 +138,81 @@ namespace RestauranteReservas.Datos
             {
                 return true;
             }
+        }
+
+        // ===== Métodos agregados para que compile FrmBuscarReservas =====
+
+        // Lista las reservas; si se indica un nombre, filtra por cliente
+        public static List<FilaReserva> Listar(string? filtroCliente)
+        {
+            var lista = ListarTodas();
+            if (string.IsNullOrWhiteSpace(filtroCliente)) return lista;
+            return lista.FindAll(r => r.NombreCliente.Contains(filtroCliente.Trim(),
+                                          StringComparison.OrdinalIgnoreCase));
+        }
+
+        // Cambia el estado de una reserva (Confirmada, Completada, Cancelada)
+        public static ResultadoDatos CambiarEstado(int idReserva, string estado)
+        {
+            var r = new ResultadoDatos();
+            try
+            {
+                using (var cn = Conexion.ObtenerConexion())
+                {
+                    cn.Open();
+                    string sql = "UPDATE reserva SET estado = @estado WHERE id = @id";
+                    using (var cmd = new MySqlCommand(sql, cn))
+                    {
+                        cmd.Parameters.AddWithValue("@estado", estado);
+                        cmd.Parameters.AddWithValue("@id", idReserva);
+                        r.Exito = cmd.ExecuteNonQuery() > 0;
+                        r.Mensaje = r.Exito ? "OK" : "No se encontró la reserva.";
+                    }
+                }
+            }
+            catch (MySqlException ex)
+            {
+                r.Mensaje = "MySQL " + ex.Number + ": " + ex.Message;
+            }
+            return r;
+        }
+
+        // Elimina la reserva con su orden y su factura (RF-11)
+        public static ResultadoDatos EliminarConDetalle(int idReserva)
+        {
+            var r = new ResultadoDatos();
+            try
+            {
+                using (var cn = Conexion.ObtenerConexion())
+                {
+                    cn.Open();
+                    using (var tx = cn.BeginTransaction())
+                    {
+                        string[] sentencias =
+                        {
+                            "DELETE FROM detalle_orden WHERE reserva_id = @id",
+                            "DELETE FROM factura WHERE reserva_id = @id",
+                            "DELETE FROM reserva WHERE id = @id"
+                        };
+                        foreach (string sql in sentencias)
+                        {
+                            using (var cmd = new MySqlCommand(sql, cn, tx))
+                            {
+                                cmd.Parameters.AddWithValue("@id", idReserva);
+                                cmd.ExecuteNonQuery();
+                            }
+                        }
+                        tx.Commit();
+                        r.Exito = true;
+                        r.Mensaje = "OK";
+                    }
+                }
+            }
+            catch (MySqlException ex)
+            {
+                r.Mensaje = "MySQL " + ex.Number + ": " + ex.Message;
+            }
+            return r;
         }
     }
 }

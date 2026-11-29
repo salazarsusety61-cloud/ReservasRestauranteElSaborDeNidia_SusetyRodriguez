@@ -40,7 +40,7 @@ namespace RestauranteReservas.Logica
 
         public static bool TieneReservasFuturas(int mesaId)
         {
-            var reservas = ReservaDatos.ListarTodas(null);
+            var reservas = ReservaDatos.ListarTodas();
             DateTime ahora = DateTime.Now;
             return reservas.Any(r =>
                 r.MesaId == mesaId &&

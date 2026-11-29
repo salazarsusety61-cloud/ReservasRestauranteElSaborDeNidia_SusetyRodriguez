@@ -1,4 +1,4 @@
-﻿namespace RestauranteReservas.RestauranteReservas.Presentacion
+﻿namespace RestauranteReservas.Presentacion
 {
     partial class FrmMisReservas
     {
@@ -40,9 +40,9 @@
             // 
             label1.AutoSize = true;
             label1.Font = new Font("Segoe UI", 13.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label1.Location = new Point(227, 22);
+            label1.Location = new Point(199, 16);
             label1.Name = "label1";
-            label1.Size = new Size(145, 31);
+            label1.Size = new Size(119, 25);
             label1.TabIndex = 0;
             label1.Text = "Mis Reservas";
             // 
@@ -50,20 +50,22 @@
             // 
             dgvReservas.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvReservas.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvReservas.Location = new Point(92, 82);
+            dgvReservas.Location = new Point(80, 62);
+            dgvReservas.Margin = new Padding(3, 2, 3, 2);
             dgvReservas.Name = "dgvReservas";
             dgvReservas.RowHeadersWidth = 51;
             dgvReservas.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvReservas.Size = new Size(440, 188);
+            dgvReservas.Size = new Size(385, 141);
             dgvReservas.TabIndex = 1;
             dgvReservas.Click += dgvReservas_CellClick;
             // 
             // btnVerDetalle
             // 
             btnVerDetalle.Enabled = false;
-            btnVerDetalle.Location = new Point(133, 323);
+            btnVerDetalle.Location = new Point(116, 242);
+            btnVerDetalle.Margin = new Padding(3, 2, 3, 2);
             btnVerDetalle.Name = "btnVerDetalle";
-            btnVerDetalle.Size = new Size(94, 29);
+            btnVerDetalle.Size = new Size(82, 22);
             btnVerDetalle.TabIndex = 2;
             btnVerDetalle.Text = "Ver Detalle";
             btnVerDetalle.UseVisualStyleBackColor = true;
@@ -72,32 +74,36 @@
             // btnCancelar
             // 
             btnCancelar.ForeColor = Color.Red;
-            btnCancelar.Location = new Point(264, 323);
+            btnCancelar.Location = new Point(231, 242);
+            btnCancelar.Margin = new Padding(3, 2, 3, 2);
             btnCancelar.Name = "btnCancelar";
-            btnCancelar.Size = new Size(94, 29);
+            btnCancelar.Size = new Size(82, 22);
             btnCancelar.TabIndex = 3;
             btnCancelar.Text = "Cancelar Reserva";
             btnCancelar.UseVisualStyleBackColor = true;
+            btnCancelar.Click += btnCancelar_Click;
             // 
             // btnCerrar
             // 
-            btnCerrar.Location = new Point(407, 323);
+            btnCerrar.Location = new Point(356, 242);
+            btnCerrar.Margin = new Padding(3, 2, 3, 2);
             btnCerrar.Name = "btnCerrar";
-            btnCerrar.Size = new Size(94, 29);
+            btnCerrar.Size = new Size(82, 22);
             btnCerrar.TabIndex = 4;
             btnCerrar.Text = "Volver";
             btnCerrar.UseVisualStyleBackColor = true;
             // 
             // FrmMisReservas
             // 
-            AutoScaleDimensions = new SizeF(8F, 20F);
+            AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 450);
+            ClientSize = new Size(700, 338);
             Controls.Add(btnCerrar);
             Controls.Add(btnCancelar);
             Controls.Add(btnVerDetalle);
             Controls.Add(dgvReservas);
             Controls.Add(label1);
+            Margin = new Padding(3, 2, 3, 2);
             Name = "FrmMisReservas";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Mis Reservas";
