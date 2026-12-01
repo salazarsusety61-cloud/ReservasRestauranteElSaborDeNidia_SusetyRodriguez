@@ -14,6 +14,8 @@ namespace RestauranteReservas.Datos
             public string Forma = "";
             public int PosicionX;
             public int PosicionY;
+            public int Ancho;        
+            public int Alto;        
             public bool FueraServicio;
         }
 
@@ -26,7 +28,7 @@ namespace RestauranteReservas.Datos
                 {
                     cn.Open();
                     const string sql = @"SELECT id, numero, capacidad, forma,
-                                                posicion_x, posicion_y, fuera_servicio
+                                                posicion_x, posicion_y, ancho, alto, fuera_servicio
                                          FROM mesa
                                          ORDER BY numero;";
                     using (var cmd = new MySqlCommand(sql, cn))
@@ -36,13 +38,15 @@ namespace RestauranteReservas.Datos
                         {
                             lista.Add(new FilaMesa
                             {
-                                Id = leer.GetInt32(leer.GetOrdinal("id")),
-                                Numero = leer.GetInt32(leer.GetOrdinal("numero")),
-                                Capacidad = leer.GetInt32(leer.GetOrdinal("capacidad")),
-                                Forma = leer.GetString(leer.GetOrdinal("forma")),
-                                PosicionX = leer.GetInt32(leer.GetOrdinal("posicion_x")),
-                                PosicionY = leer.GetInt32(leer.GetOrdinal("posicion_y")),
-                                FueraServicio = leer.GetBoolean(leer.GetOrdinal("fuera_servicio"))
+                                Id = leer.GetInt32("id"),
+                                Numero = leer.GetInt32("numero"),
+                                Capacidad = leer.GetInt32("capacidad"),
+                                Forma = leer.GetString("forma"),
+                                PosicionX = leer.GetInt32("posicion_x"),
+                                PosicionY = leer.GetInt32("posicion_y"),
+                                Ancho = leer.GetInt32("ancho"),      
+                                Alto = leer.GetInt32("alto"),        
+                                FueraServicio = leer.GetBoolean("fuera_servicio")
                             });
                         }
                     }

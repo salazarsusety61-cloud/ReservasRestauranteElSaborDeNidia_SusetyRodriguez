@@ -1,6 +1,5 @@
 using System;
 using System.Windows.Forms;
-using QuestPDF.Infrastructure;
 using RestauranteReservas.Presentacion;
 
 namespace RestauranteReservas
@@ -10,9 +9,8 @@ namespace RestauranteReservas
         [STAThread]
         static void Main()
         {
-            QuestPDF.Settings.License = LicenseType.Community;
-
-            ApplicationConfiguration.Initialize();
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new FrmLogin());
         }
     }

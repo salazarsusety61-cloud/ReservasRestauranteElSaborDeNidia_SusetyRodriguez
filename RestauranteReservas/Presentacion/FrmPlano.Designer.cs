@@ -65,6 +65,9 @@ namespace RestauranteReservas.Presentacion
             btnCerrarEdicion = new Button();
             pnlPlano = new Panel();
             mesa01 = new Button();
+            pnlLateral = new Panel();
+            propMesaSelec = new PropertyGrid();
+            pnlLeyenda = new Panel();
             mesa02 = new Button();
             mesa03 = new Button();
             mesa04 = new Button();
@@ -75,15 +78,12 @@ namespace RestauranteReservas.Presentacion
             mesa09 = new Button();
             mesa010 = new Button();
             mesaTemplate = new Button();
-            pnlLeyenda = new Panel();
-            propMesaSelec = new PropertyGrid();
             toolStripEdicion = new ToolStrip();
             lblAyuda = new ToolStripLabel();
-            pnlLateral = new Panel();
             pnlControles.SuspendLayout();
             pnlPlano.SuspendLayout();
-            toolStripEdicion.SuspendLayout();
             pnlLateral.SuspendLayout();
+            toolStripEdicion.SuspendLayout();
             SuspendLayout();
             // 
             // pnlControles
@@ -105,6 +105,7 @@ namespace RestauranteReservas.Presentacion
             pnlControles.Name = "pnlControles";
             pnlControles.Size = new Size(1160, 60);
             pnlControles.TabIndex = 0;
+            pnlControles.Paint += pnlControles_Paint;
             // 
             // lblFecha
             // 
@@ -114,6 +115,7 @@ namespace RestauranteReservas.Presentacion
             lblFecha.Size = new Size(50, 20);
             lblFecha.TabIndex = 0;
             lblFecha.Text = "Fecha:";
+            lblFecha.Click += lblFecha_Click;
             // 
             // dtpFecha
             // 
@@ -126,11 +128,12 @@ namespace RestauranteReservas.Presentacion
             // lblInicio
             // 
             lblInicio.AutoSize = true;
-            lblInicio.Location = new Point(194, 20);
+            lblInicio.Location = new Point(187, 20);
             lblInicio.Name = "lblInicio";
             lblInicio.Size = new Size(48, 20);
             lblInicio.TabIndex = 2;
             lblInicio.Text = "Inicio:";
+            lblInicio.Click += lblInicio_Click;
             // 
             // dtpHoraInicio
             // 
@@ -140,15 +143,17 @@ namespace RestauranteReservas.Presentacion
             dtpHoraInicio.ShowUpDown = true;
             dtpHoraInicio.Size = new Size(95, 27);
             dtpHoraInicio.TabIndex = 2;
+            dtpHoraInicio.ValueChanged += dtpHoraInicio_ValueChanged;
             // 
             // lblFin
             // 
             lblFin.AutoSize = true;
-            lblFin.Location = new Point(346, 20);
+            lblFin.Location = new Point(339, 20);
             lblFin.Name = "lblFin";
             lblFin.Size = new Size(31, 20);
             lblFin.TabIndex = 3;
             lblFin.Text = "Fin:";
+            lblFin.Click += lblFin_Click;
             // 
             // dtpHoraFin
             // 
@@ -212,6 +217,7 @@ namespace RestauranteReservas.Presentacion
             pnlPlano.BackColor = Color.White;
             pnlPlano.BorderStyle = BorderStyle.FixedSingle;
             pnlPlano.Controls.Add(mesa01);
+            pnlPlano.Controls.Add(pnlLateral);
             pnlPlano.Controls.Add(mesa02);
             pnlPlano.Controls.Add(mesa03);
             pnlPlano.Controls.Add(mesa04);
@@ -225,87 +231,34 @@ namespace RestauranteReservas.Presentacion
             pnlPlano.Dock = DockStyle.Fill;
             pnlPlano.Location = new Point(0, 60);
             pnlPlano.Name = "pnlPlano";
-            pnlPlano.Size = new Size(1160, 575);
+            pnlPlano.Size = new Size(1160, 657);
             pnlPlano.TabIndex = 0;
+            pnlPlano.Paint += pnlPlano_Paint;
             // 
             // mesa01
             // 
-            mesa01.Location = new Point(0, 0);
+            mesa01.Location = new Point(166, 85);
             mesa01.Name = "mesa01";
             mesa01.Size = new Size(75, 23);
             mesa01.TabIndex = 0;
             // 
-            // mesa02
+            // pnlLateral
             // 
-            mesa02.Location = new Point(0, 0);
-            mesa02.Name = "mesa02";
-            mesa02.Size = new Size(75, 23);
-            mesa02.TabIndex = 1;
+            pnlLateral.Controls.Add(propMesaSelec);
+            pnlLateral.Controls.Add(pnlLeyenda);
+            pnlLateral.Location = new Point(3, 432);
+            pnlLateral.Name = "pnlLateral";
+            pnlLateral.Size = new Size(200, 100);
+            pnlLateral.TabIndex = 1;
             // 
-            // mesa03
+            // propMesaSelec
             // 
-            mesa03.Location = new Point(0, 0);
-            mesa03.Name = "mesa03";
-            mesa03.Size = new Size(75, 23);
-            mesa03.TabIndex = 2;
-            // 
-            // mesa04
-            // 
-            mesa04.Location = new Point(0, 0);
-            mesa04.Name = "mesa04";
-            mesa04.Size = new Size(75, 23);
-            mesa04.TabIndex = 3;
-            // 
-            // mesa05
-            // 
-            mesa05.Location = new Point(0, 0);
-            mesa05.Name = "mesa05";
-            mesa05.Size = new Size(75, 23);
-            mesa05.TabIndex = 4;
-            // 
-            // mesa06
-            // 
-            mesa06.Location = new Point(0, 0);
-            mesa06.Name = "mesa06";
-            mesa06.Size = new Size(75, 23);
-            mesa06.TabIndex = 5;
-            // 
-            // mesa07
-            // 
-            mesa07.Location = new Point(0, 0);
-            mesa07.Name = "mesa07";
-            mesa07.Size = new Size(75, 23);
-            mesa07.TabIndex = 6;
-            // 
-            // mesa08
-            // 
-            mesa08.Location = new Point(0, 0);
-            mesa08.Name = "mesa08";
-            mesa08.Size = new Size(75, 23);
-            mesa08.TabIndex = 7;
-            // 
-            // mesa09
-            // 
-            mesa09.Location = new Point(0, 0);
-            mesa09.Name = "mesa09";
-            mesa09.Size = new Size(75, 23);
-            mesa09.TabIndex = 8;
-            // 
-            // mesa010
-            // 
-            mesa010.Location = new Point(0, 0);
-            mesa010.Name = "mesa010";
-            mesa010.Size = new Size(75, 23);
-            mesa010.TabIndex = 9;
-            // 
-            // mesaTemplate
-            // 
-            mesaTemplate.Location = new Point(0, 0);
-            mesaTemplate.Name = "mesaTemplate";
-            mesaTemplate.Size = new Size(75, 23);
-            mesaTemplate.TabIndex = 10;
-            mesaTemplate.Visible = false;
-            mesaTemplate.Click += mesaTemplate_Click;
+            propMesaSelec.BackColor = SystemColors.Control;
+            propMesaSelec.Dock = DockStyle.Fill;
+            propMesaSelec.Location = new Point(0, 123);
+            propMesaSelec.Name = "propMesaSelec";
+            propMesaSelec.Size = new Size(200, 0);
+            propMesaSelec.TabIndex = 0;
             // 
             // pnlLeyenda
             // 
@@ -313,64 +266,118 @@ namespace RestauranteReservas.Presentacion
             pnlLeyenda.Dock = DockStyle.Top;
             pnlLeyenda.Location = new Point(0, 0);
             pnlLeyenda.Name = "pnlLeyenda";
-            pnlLeyenda.Size = new Size(200, 120);
+            pnlLeyenda.Size = new Size(200, 123);
             pnlLeyenda.TabIndex = 1;
             pnlLeyenda.Paint += pnlLeyenda_Paint;
             // 
-            // propMesaSelec
+            // mesa02
             // 
-            propMesaSelec.BackColor = SystemColors.Control;
-            propMesaSelec.Dock = DockStyle.Fill;
-            propMesaSelec.Location = new Point(0, 120);
-            propMesaSelec.Name = "propMesaSelec";
-            propMesaSelec.Size = new Size(200, 0);
-            propMesaSelec.TabIndex = 0;
-            propMesaSelec.Click += propMesaSelec_Click;
+            mesa02.Location = new Point(268, 85);
+            mesa02.Name = "mesa02";
+            mesa02.Size = new Size(75, 23);
+            mesa02.TabIndex = 1;
+            // 
+            // mesa03
+            // 
+            mesa03.Location = new Point(166, 201);
+            mesa03.Name = "mesa03";
+            mesa03.Size = new Size(75, 23);
+            mesa03.TabIndex = 2;
+            // 
+            // mesa04
+            // 
+            mesa04.Location = new Point(268, 201);
+            mesa04.Name = "mesa04";
+            mesa04.Size = new Size(75, 23);
+            mesa04.TabIndex = 3;
+            // 
+            // mesa05
+            // 
+            mesa05.Location = new Point(166, 245);
+            mesa05.Name = "mesa05";
+            mesa05.Size = new Size(75, 23);
+            mesa05.TabIndex = 4;
+            // 
+            // mesa06
+            // 
+            mesa06.Location = new Point(268, 144);
+            mesa06.Name = "mesa06";
+            mesa06.Size = new Size(75, 23);
+            mesa06.TabIndex = 5;
+            // 
+            // mesa07
+            // 
+            mesa07.Location = new Point(166, 138);
+            mesa07.Name = "mesa07";
+            mesa07.Size = new Size(75, 23);
+            mesa07.TabIndex = 6;
+            // 
+            // mesa08
+            // 
+            mesa08.Location = new Point(395, 85);
+            mesa08.Name = "mesa08";
+            mesa08.Size = new Size(75, 23);
+            mesa08.TabIndex = 7;
+            // 
+            // mesa09
+            // 
+            mesa09.Location = new Point(166, 293);
+            mesa09.Name = "mesa09";
+            mesa09.Size = new Size(75, 23);
+            mesa09.TabIndex = 8;
+            // 
+            // mesa010
+            // 
+            mesa010.Location = new Point(268, 245);
+            mesa010.Name = "mesa010";
+            mesa010.Size = new Size(75, 23);
+            mesa010.TabIndex = 9;
+            // 
+            // mesaTemplate
+            // 
+            mesaTemplate.Location = new Point(395, 144);
+            mesaTemplate.Name = "mesaTemplate";
+            mesaTemplate.Size = new Size(75, 23);
+            mesaTemplate.TabIndex = 10;
+            mesaTemplate.Visible = false;
             // 
             // toolStripEdicion
             // 
             toolStripEdicion.Dock = DockStyle.Bottom;
             toolStripEdicion.ImageScalingSize = new Size(20, 20);
             toolStripEdicion.Items.AddRange(new ToolStripItem[] { lblAyuda });
-            toolStripEdicion.Location = new Point(0, 635);
+            toolStripEdicion.Location = new Point(0, 717);
             toolStripEdicion.Name = "toolStripEdicion";
             toolStripEdicion.Size = new Size(1160, 25);
             toolStripEdicion.TabIndex = 2;
+            toolStripEdicion.ItemClicked += toolStripEdicion_ItemClicked;
             // 
             // lblAyuda
             // 
             lblAyuda.Name = "lblAyuda";
             lblAyuda.Size = new Size(417, 22);
             lblAyuda.Text = "Clic en mesa para reservar | En edición: flechas o propiedades";
-            // 
-            // pnlLateral
-            // 
-            pnlLateral.Controls.Add(propMesaSelec);
-            pnlLateral.Controls.Add(pnlLeyenda);
-            pnlLateral.Location = new Point(0, 0);
-            pnlLateral.Name = "pnlLateral";
-            pnlLateral.Size = new Size(200, 100);
-            pnlLateral.TabIndex = 1;
+            lblAyuda.Click += lblAyuda_Click;
             // 
             // FrmPlano
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1160, 660);
+            ClientSize = new Size(1160, 742);
             Controls.Add(pnlPlano);
-            Controls.Add(pnlLateral);
             Controls.Add(pnlControles);
             Controls.Add(toolStripEdicion);
             MinimumSize = new Size(900, 520);
             Name = "FrmPlano";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Plano del Restaurante";
+            Load += FrmPlano_Load;
             pnlControles.ResumeLayout(false);
             pnlControles.PerformLayout();
             pnlPlano.ResumeLayout(false);
+            pnlLateral.ResumeLayout(false);
             toolStripEdicion.ResumeLayout(false);
             toolStripEdicion.PerformLayout();
-            pnlLateral.ResumeLayout(false);
             ResumeLayout(false);
             PerformLayout();
         }

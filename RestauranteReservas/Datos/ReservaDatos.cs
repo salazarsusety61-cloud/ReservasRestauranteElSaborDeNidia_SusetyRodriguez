@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using MySqlConnector;
- 
+
 namespace RestauranteReservas.Datos
 {
     public static class ReservaDatos
@@ -10,15 +10,15 @@ namespace RestauranteReservas.Datos
         {
             public int Id;
             public int UsuarioId;
-            public string NombreCliente;
+            public string NombreCliente = "";
             public int MesaId;
             public int NumeroMesa;
             public DateTime Fecha;
             public TimeSpan HoraInicio;
             public TimeSpan HoraFin;
             public int CantidadPersonas;
-            public string Observaciones;
-            public string Estado;
+            public string Observaciones = "";
+            public string Estado = "";
         }
 
         public static List<FilaReserva> ListarTodas()
@@ -36,6 +36,7 @@ namespace RestauranteReservas.Datos
                                    FROM reserva r
                                    JOIN usuario u ON u.id = r.usuario_id
                                    JOIN mesa m ON m.id = r.mesa_id";
+
                     using (var cmd = new MySqlCommand(sql, cn))
                     {
                         using (var lector = cmd.ExecuteReader())
@@ -61,9 +62,60 @@ namespace RestauranteReservas.Datos
                     }
                 }
             }
-            catch (Exception ex)
+            catch
             {
                 // Manejo de error simple
+            }
+            return lista;
+        }
+
+        // ✅ MÉTODO AGREGADO PARA FRMPLANO
+        public static List<FilaReserva> ListarPorFecha(DateTime fecha)
+        {
+            var lista = new List<FilaReserva>();
+            try
+            {
+                using (var cn = Conexion.ObtenerConexion())
+                {
+                    cn.Open();
+                    string sql = @"SELECT r.id, r.usuario_id, u.nombre AS NombreCliente,
+                                          r.mesa_id, m.numero AS NumeroMesa,
+                                          r.fecha, r.hora_inicio, r.hora_fin,
+                                          r.cantidad_personas, r.observaciones, r.estado
+                                   FROM reserva r
+                                   JOIN usuario u ON u.id = r.usuario_id
+                                   JOIN mesa m ON m.id = r.mesa_id
+                                   WHERE r.fecha = @fecha";
+
+                    using (var cmd = new MySqlCommand(sql, cn))
+                    {
+                        cmd.Parameters.AddWithValue("@fecha", fecha.Date);
+                        using (var lector = cmd.ExecuteReader())
+                        {
+                            while (lector.Read())
+                            {
+                                lista.Add(new FilaReserva
+                                {
+                                    Id = lector.GetInt32(0),
+                                    UsuarioId = lector.GetInt32(1),
+                                    NombreCliente = lector.GetString(2),
+                                    MesaId = lector.GetInt32(3),
+                                    NumeroMesa = lector.GetInt32(4),
+                                    Fecha = lector.GetDateTime(5),
+                                    HoraInicio = lector.GetTimeSpan(6),
+                                    HoraFin = lector.GetTimeSpan(7),
+                                    CantidadPersonas = lector.GetInt32(8),
+                                    Observaciones = lector.IsDBNull(9) ? "" : lector.GetString(9),
+                                    Estado = lector.GetString(10)
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                // Devuelve lista vacía si hay error
             }
             return lista;
         }
@@ -122,6 +174,7 @@ namespace RestauranteReservas.Datos
                         WHERE mesa_id = @mi AND fecha = @f AND id <> @id
                         AND estado <> 'Cancelada'
                         AND hora_inicio < @hf AND hora_fin > @hi";
+
                     using (var cmd = new MySqlCommand(sql, cn))
                     {
                         cmd.Parameters.AddWithValue("@mi", mesaId);
@@ -140,9 +193,6 @@ namespace RestauranteReservas.Datos
             }
         }
 
-        // ===== Métodos agregados para que compile FrmBuscarReservas =====
-
-        // Lista las reservas; si se indica un nombre, filtra por cliente
         public static List<FilaReserva> Listar(string? filtroCliente)
         {
             var lista = ListarTodas();
@@ -151,7 +201,6 @@ namespace RestauranteReservas.Datos
                                           StringComparison.OrdinalIgnoreCase));
         }
 
-        // Cambia el estado de una reserva (Confirmada, Completada, Cancelada)
         public static ResultadoDatos CambiarEstado(int idReserva, string estado)
         {
             var r = new ResultadoDatos();
@@ -177,7 +226,6 @@ namespace RestauranteReservas.Datos
             return r;
         }
 
-        // Elimina la reserva con su orden y su factura (RF-11)
         public static ResultadoDatos EliminarConDetalle(int idReserva)
         {
             var r = new ResultadoDatos();

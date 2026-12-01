@@ -24,6 +24,10 @@ namespace RestauranteReservas.Presentacion
             ConstruirInterfaz();
         }
 
+        public FrmFactura()
+        {
+        }
+
         private void ConstruirInterfaz()
         {
             var pnlTop = new Panel { Dock = DockStyle.Top, Height = 115, Padding = new Padding(16) };
