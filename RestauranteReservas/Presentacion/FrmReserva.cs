@@ -100,6 +100,36 @@ namespace RestauranteReservas.Presentacion
             CargarPlatosDisponibles();
         }
 
+        //private void CargarMesas()
+        //{
+        //    try
+        //    {
+        //        _mesas = MesaDatos.ObtenerTodas()
+        //            .Where(m => !m.FueraServicio)
+        //            .ToList();
+
+        //        cboMesa.DataSource = null;
+        //        cboMesa.DisplayMember = nameof(MesaDatos.FilaMesa.Numero);
+        //        cboMesa.ValueMember = nameof(MesaDatos.FilaMesa.Id);
+        //        cboMesa.DataSource = _mesas;
+
+        //        if (MesaSeleccionadaId > 0 && _mesas.Any(m => m.Id == MesaSeleccionadaId))
+        //        {
+        //            cboMesa.SelectedValue = MesaSeleccionadaId;
+        //        }
+        //        else if (MesaNumero > 0)
+        //        {
+        //            var match = _mesas.FirstOrDefault(m => m.Numero == MesaNumero);
+        //            if (match != null) cboMesa.SelectedValue = match.Id;
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        MessageBox.Show("Error al cargar mesas: " + ex.Message, "Error",
+        //            MessageBoxButtons.OK, MessageBoxIcon.Error);
+        //    }
+        //}
+
         private void CargarMesas()
         {
             try
@@ -113,22 +143,32 @@ namespace RestauranteReservas.Presentacion
                 cboMesa.ValueMember = nameof(MesaDatos.FilaMesa.Id);
                 cboMesa.DataSource = _mesas;
 
-                if (MesaSeleccionadaId > 0 && _mesas.Any(m => m.Id == MesaSeleccionadaId))
+                if (MesaSeleccionadaId > 0 &&
+                    _mesas.Any(m => m.Id == MesaSeleccionadaId))
                 {
                     cboMesa.SelectedValue = MesaSeleccionadaId;
                 }
                 else if (MesaNumero > 0)
                 {
-                    var match = _mesas.FirstOrDefault(m => m.Numero == MesaNumero);
-                    if (match != null) cboMesa.SelectedValue = match.Id;
+                    var match = _mesas.FirstOrDefault(
+                        m => m.Numero == MesaNumero
+                    );
+
+                    if (match != null)
+                        cboMesa.SelectedValue = match.Id;
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Error al cargar mesas: " + ex.Message, "Error",
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(
+                    "Error al cargar mesas: " + ex.Message,
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
             }
         }
+
 
         private void CargarPlatosDisponibles()
         {

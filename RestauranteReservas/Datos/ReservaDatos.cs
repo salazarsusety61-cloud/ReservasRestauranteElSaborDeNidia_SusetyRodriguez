@@ -125,30 +125,83 @@ namespace RestauranteReservas.Datos
                                               int cantidadPersonas, string observaciones)
         {
             ResultadoDatos resultado = new ResultadoDatos();
+
             try
             {
+                // Validaciones básicas
+                if (usuarioId <= 0 || mesaId <= 0)
+                    throw new Exception("El usuario o la mesa no son válidos.");
+
+                if (horaInicio >= horaFin)
+                    throw new Exception("La hora de inicio debe ser anterior a la hora de finalización.");
+
+                if (cantidadPersonas <= 0)
+                    throw new Exception("La cantidad de personas debe ser mayor que cero.");
+
                 using (var cn = Conexion.ObtenerConexion())
                 {
                     cn.Open();
-                    string sql = @"INSERT INTO reserva
-                        (usuario_id, mesa_id, fecha, hora_inicio, hora_fin, cantidad_personas, observaciones, estado)
-                        VALUES (@ui, @mi, @f, @hi, @hf, @cp, @obs, 'Confirmada');
-                        SELECT LAST_INSERT_ID();";
 
-                    using (var cmd = new MySqlCommand(sql, cn))
+                    using (var tx = cn.BeginTransaction())
                     {
-                        cmd.Parameters.AddWithValue("@ui", usuarioId);
-                        cmd.Parameters.AddWithValue("@mi", mesaId);
-                        cmd.Parameters.AddWithValue("@f", fecha);
-                        cmd.Parameters.AddWithValue("@hi", horaInicio);
-                        cmd.Parameters.AddWithValue("@hf", horaFin);
-                        cmd.Parameters.AddWithValue("@cp", cantidadPersonas);
-                        cmd.Parameters.AddWithValue("@obs", observaciones ?? (object)DBNull.Value);
+                        // Comprobar que la mesa esté disponible
+                        string sqlConflicto = @"
+                    SELECT COUNT(1)
+                    FROM reserva
+                    WHERE mesa_id = @mi
+                      AND fecha = @f
+                      AND estado = 'Confirmada'
+                      AND hora_inicio < @hf
+                      AND hora_fin > @hi";
 
-                        var id = cmd.ExecuteScalar();
-                        resultado.IdGenerado = (id != null && id != DBNull.Value) ? Convert.ToInt32(id) : 0;
+                        using (var cmd = new MySqlCommand(sqlConflicto, cn, tx))
+                        {
+                            cmd.Parameters.AddWithValue("@mi", mesaId);
+                            cmd.Parameters.AddWithValue("@f", fecha.Date);
+                            cmd.Parameters.AddWithValue("@hi", horaInicio);
+                            cmd.Parameters.AddWithValue("@hf", horaFin);
+
+                            int conflictos = Convert.ToInt32(cmd.ExecuteScalar());
+
+                            if (conflictos > 0)
+                            {
+                                tx.Rollback();
+                                resultado.Exito = false;
+                                resultado.Mensaje = "La mesa ya tiene una reserva confirmada en ese horario.";
+                                return resultado;
+                            }
+                        }
+
+                        // Insertar la reserva
+                        string sqlInsertar = @"
+                    INSERT INTO reserva
+                    (usuario_id, mesa_id, fecha, hora_inicio, hora_fin,
+                     cantidad_personas, observaciones, estado)
+                    VALUES
+                    (@ui, @mi, @f, @hi, @hf, @cp, @obs, 'Confirmada')";
+
+                        using (var cmd = new MySqlCommand(sqlInsertar, cn, tx))
+                        {
+                            cmd.Parameters.AddWithValue("@ui", usuarioId);
+                            cmd.Parameters.AddWithValue("@mi", mesaId);
+                            cmd.Parameters.AddWithValue("@f", fecha.Date);
+                            cmd.Parameters.AddWithValue("@hi", horaInicio);
+                            cmd.Parameters.AddWithValue("@hf", horaFin);
+                            cmd.Parameters.AddWithValue("@cp", cantidadPersonas);
+                            cmd.Parameters.AddWithValue("@obs",
+                                string.IsNullOrWhiteSpace(observaciones)
+                                ? (object)DBNull.Value
+                                : observaciones.Trim());
+
+                            cmd.ExecuteNonQuery();
+
+                            resultado.IdGenerado = Convert.ToInt32(cmd.LastInsertedId);
+                        }
+
+                        tx.Commit();
+
                         resultado.Exito = true;
-                        resultado.Mensaje = "OK";
+                        resultado.Mensaje = "La reserva se guardó correctamente.";
                     }
                 }
             }
@@ -158,8 +211,10 @@ namespace RestauranteReservas.Datos
                 resultado.Mensaje = ex.Message;
                 resultado.IdGenerado = 0;
             }
+
             return resultado;
         }
+
 
         public static bool ExisteConflictoHorario(int mesaId, DateTime fecha,
                                                   TimeSpan horaInicio, TimeSpan horaFin,
@@ -172,7 +227,7 @@ namespace RestauranteReservas.Datos
                     cn.Open();
                     string sql = @"SELECT COUNT(1) FROM reserva
                         WHERE mesa_id = @mi AND fecha = @f AND id <> @id
-                        AND estado <> 'Cancelada'
+                        AND estado <> 'Confirmada'
                         AND hora_inicio < @hf AND hora_fin > @hi";
 
                     using (var cmd = new MySqlCommand(sql, cn))

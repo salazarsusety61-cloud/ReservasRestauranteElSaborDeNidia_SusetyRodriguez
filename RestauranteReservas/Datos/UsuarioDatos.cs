@@ -18,12 +18,15 @@ namespace RestauranteReservas.Datos
 
         public class ResultadoLogin
         {
-            public bool Exito;
+            public bool Exito { get; set; }
+            public string Mensaje { get; set; } = "";
+            public int UsuarioId { get; set; }
+
             public int Id;
             public string Nombre = "";
             public string NombreUsuario = "";
             public string Rol = "";
-            public string Mensaje = "";
+
         }
 
         public class ResultadoDatos

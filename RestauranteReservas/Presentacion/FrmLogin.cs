@@ -33,7 +33,7 @@ namespace RestauranteReservas.Presentacion
                 {
                     lblMensaje.Text = string.Empty;
                     Hide();
-                    using (var frmPlano = new FrmPlano())
+                    using (var frmPlano = new FrmPlano(resultado.Id))
                     {
                         frmPlano.ShowDialog();
                     }

@@ -66,5 +66,33 @@ namespace RestauranteReservas.Logica
 
             return string.Empty;
         }
+
+
+        public static ResultadoDatos RegistrarReserva(Reserva reserva, int capacidadMesa)
+        {
+            // Primero validamos las reglas del negocio
+            string mensajeValidacion = ValidarReserva(reserva, capacidadMesa);
+
+            if (!string.IsNullOrEmpty(mensajeValidacion))
+            {
+                return new ResultadoDatos
+                {
+                    Exito = false,
+                    Mensaje = mensajeValidacion
+                };
+            }
+
+            // Si todo está correcto, guardamos en la base de datos
+            return ReservaDatos.Agregar(
+                reserva.UsuarioId,
+                reserva.MesaId,
+                reserva.Fecha.Date,
+                reserva.HoraInicio,
+                reserva.HoraFin,
+                reserva.CantidadPersonas,
+                reserva.Observaciones
+            );
+        }
+
     }
 }
