@@ -12,5 +12,7 @@ namespace RestauranteReservas.Entidades
         public bool Disponible { get; set; } = true;
         public bool EstaReservada { get; set; } = false;
         public string? Estado { get; internal set; }
+        public bool FueraServicio { get; internal set; }
+        public bool EstaDisponibleHoy { get; internal set; }
     }
 }

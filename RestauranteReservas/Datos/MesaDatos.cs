@@ -58,5 +58,10 @@ namespace RestauranteReservas.Datos
             }
             return lista;
         }
+
+        internal static IEnumerable<object> ObtenerTodas(DateTime value)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

@@ -1,6 +1,7 @@
 ﻿using System;
-using MySqlConnector;
+using System.Collections.Generic;
 using RestauranteReservas.Entidades;
+using MySqlConnector;
 
 namespace RestauranteReservas.Datos
 {
@@ -14,32 +15,48 @@ namespace RestauranteReservas.Datos
                 using (var cn = Conexion.ObtenerConexion())
                 {
                     cn.Open();
-                    string sql = "SELECT id, nombre_restaurante, color_fondo, color_disponible, color_ocupada, color_fuera_servicio, hora_apertura, hora_cierre, duracion_maxima_minutos, precio_reserva, porcentaje_servicio, porcentaje_iva FROM configuracion LIMIT 1;";
+                    string sql = "SELECT clave, valor FROM configuracion;";
                     using (var cmd = new MySqlCommand(sql, cn))
+                    using (var reader = cmd.ExecuteReader())
                     {
-                        using (var leer = cmd.ExecuteReader())
+                        var datos = new Dictionary<string, string>();
+                        while (reader.Read())
                         {
-                            if (leer.Read())
-                            {
-                                cfg.Id = leer.GetInt32("id");
-                                cfg.NombreRestaurante = leer.GetString("nombre_restaurante");
-                                cfg.ColorFondo = leer.GetString("color_fondo");
-                                cfg.ColorDisponible = leer.GetString("color_disponible");
-                                cfg.ColorOcupada = leer.GetString("color_ocupada");
-                                cfg.ColorFueraServicio = leer.GetString("color_fuera_servicio");
-                                cfg.HoraApertura = leer.GetTimeSpan("hora_apertura");
-                                cfg.HoraCierre = leer.GetTimeSpan("hora_cierre");
-                                cfg.DuracionMaximaMinutos = leer.GetInt32("duracion_maxima_minutos");
-                                cfg.PrecioReserva = leer.GetDecimal("precio_reserva");
-                                cfg.PorcentajeServicio = leer.GetDecimal("porcentaje_servicio");
-                                cfg.PorcentajeIva = leer.GetDecimal("porcentaje_iva");
-                            }
+                            datos[reader.GetString("clave")] = reader.GetString("valor");
                         }
+
+                        // Asignar cada valor con su conversión
+                        cfg.Id = 1;
+                        cfg.NombreRestaurante = datos.ContainsKey("nombre_restaurante") ? datos["nombre_restaurante"] : "Restaurante";
+                        cfg.ColorDisponible = datos.ContainsKey("color_disponible") ? datos["color_disponible"] : "#7CC576";
+                        cfg.ColorOcupada = datos.ContainsKey("color_ocupada") ? datos["color_ocupada"] : "#F0AD4E";
+                        cfg.ColorFueraServicio = datos.ContainsKey("color_fuera_servicio") ? datos["color_fuera_servicio"] : "#D9534F";
+
+                        cfg.HoraApertura = datos.ContainsKey("horario_apertura")
+                            ? TimeSpan.Parse(datos["horario_apertura"])
+                            : new TimeSpan(11, 0, 0);
+
+                        cfg.HoraCierre = datos.ContainsKey("horario_cierre")
+                            ? TimeSpan.Parse(datos["horario_cierre"])
+                            : new TimeSpan(22, 0, 0);
+
+                        cfg.DuracionMaximaMinutos = datos.ContainsKey("duracion_maxima_min")
+                            ? int.Parse(datos["duracion_maxima_min"])
+                            : 120;
+
+                        cfg.PorcentajeServicio = datos.ContainsKey("porcentaje_servicio")
+                            ? decimal.Parse(datos["porcentaje_servicio"])
+                            : 10m;
+
+                        cfg.PorcentajeIva = datos.ContainsKey("porcentaje_iva")
+                            ? decimal.Parse(datos["porcentaje_iva"])
+                            : 13m;
                     }
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                throw new Exception("Error al leer configuración: " + ex.Message);
             }
             return cfg;
         }
@@ -52,30 +69,45 @@ namespace RestauranteReservas.Datos
                 using (var cn = Conexion.ObtenerConexion())
                 {
                     cn.Open();
-                    string sql = "UPDATE configuracion SET nombre_restaurante=@nombre, color_fondo=@cFondo, color_disponible=@cDisp, color_ocupada=@cOcup, color_fuera_servicio=@cFuera, hora_apertura=@apertura, hora_cierre=@cierre, duracion_maxima_minutos=@duracion, precio_reserva=@precioReserva, porcentaje_servicio=@pctServicio, porcentaje_iva=@pctIva WHERE id=@id;";
-                    using (var cmd = new MySqlCommand(sql, cn))
+                    // Actualizar cada clave por separado
+                    string[] claves = {
+                        "nombre_restaurante", "color_disponible", "color_ocupada",
+                        "color_fuera_servicio", "horario_apertura", "horario_cierre",
+                        "duracion_maxima_min", "porcentaje_servicio", "porcentaje_iva"
+                    };
+
+                    foreach (string clave in claves)
                     {
-                        cmd.Parameters.AddWithValue("@nombre", cfg.NombreRestaurante.Trim());
-                        cmd.Parameters.AddWithValue("@cFondo", cfg.ColorFondo);
-                        cmd.Parameters.AddWithValue("@cDisp", cfg.ColorDisponible);
-                        cmd.Parameters.AddWithValue("@cOcup", cfg.ColorOcupada);
-                        cmd.Parameters.AddWithValue("@cFuera", cfg.ColorFueraServicio);
-                        cmd.Parameters.AddWithValue("@apertura", cfg.HoraApertura);
-                        cmd.Parameters.AddWithValue("@cierre", cfg.HoraCierre);
-                        cmd.Parameters.AddWithValue("@duracion", cfg.DuracionMaximaMinutos);
-                        cmd.Parameters.AddWithValue("@precioReserva", cfg.PrecioReserva);
-                        cmd.Parameters.AddWithValue("@pctServicio", cfg.PorcentajeServicio);
-                        cmd.Parameters.AddWithValue("@pctIva", cfg.PorcentajeIva);
-                        cmd.Parameters.AddWithValue("@id", cfg.Id);
-                        int filas = cmd.ExecuteNonQuery();
-                        r.Exito = filas > 0;
-                        r.Mensaje = r.Exito ? "OK" : "No encontrado";
+                        string valor = clave switch
+                        {
+                            "nombre_restaurante" => cfg.NombreRestaurante,
+                            "color_disponible" => cfg.ColorDisponible,
+                            "color_ocupada" => cfg.ColorOcupada,
+                            "color_fuera_servicio" => cfg.ColorFueraServicio,
+                            "horario_apertura" => cfg.HoraApertura.ToString(@"hh\:mm\:ss"),
+                            "horario_cierre" => cfg.HoraCierre.ToString(@"hh\:mm\:ss"),
+                            "duracion_maxima_min" => cfg.DuracionMaximaMinutos.ToString(),
+                            "porcentaje_servicio" => cfg.PorcentajeServicio.ToString("0.00"),
+                            "porcentaje_iva" => cfg.PorcentajeIva.ToString("0.00"),
+                            _ => ""
+                        };
+
+                        string sql = "UPDATE configuracion SET valor=@valor WHERE clave=@clave;";
+                        using (var cmd = new MySqlCommand(sql, cn))
+                        {
+                            cmd.Parameters.AddWithValue("@valor", valor);
+                            cmd.Parameters.AddWithValue("@clave", clave);
+                            cmd.ExecuteNonQuery();
+                        }
                     }
+                    r.Exito = true;
+                    r.Mensaje = "Configuración guardada correctamente";
                 }
             }
             catch (Exception ex)
             {
                 r.Mensaje = ex.Message;
+                r.Exito = false;
             }
             return r;
         }
