@@ -596,5 +596,35 @@ namespace RestauranteReservas.Presentacion
         {
 
         }
+
+        private void btnConfiguracion_Click(object sender, EventArgs e)
+        {
+            FrmConfiguracion frm = new FrmConfiguracion();
+            frm.ShowDialog();
+        }
+
+        private void btnCocina_Click(object sender, EventArgs e)
+        {
+            FrmCocina frm = new FrmCocina();
+            frm.ShowDialog();
+        }
+
+        private void btnFactura_Click(object sender, EventArgs e)
+        {
+            FrmFactura frm = new FrmFactura();
+            frm.ShowDialog();
+        }
+
+        private void btnReservas_Click(object sender, EventArgs e)
+        {
+            FrmReserva frm = new FrmReserva();
+            frm.ShowDialog();                           
+
+        }
+
+        private void btnRegresar_Click(object sender, EventArgs e)
+        {
+            this.Close();
+        }
     }
 }

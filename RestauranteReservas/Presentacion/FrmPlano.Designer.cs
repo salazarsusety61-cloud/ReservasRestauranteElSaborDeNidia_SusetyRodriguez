@@ -33,6 +33,11 @@ namespace RestauranteReservas.Presentacion
             btnModoEdicion = new Button();
             lblLeyenda = new Label();
             pnlPlano = new Panel();
+            btnReservas = new Button();
+            btnFactura = new Button();
+            btnCocina = new Button();
+            btnConfiguracion = new Button();
+            btnRegresar = new Button();
             SuspendLayout();
             // 
             // lblFecha
@@ -160,11 +165,66 @@ namespace RestauranteReservas.Presentacion
             pnlPlano.TabIndex = 20;
             pnlPlano.Paint += pnlPlano_Paint;
             // 
+            // btnReservas
+            // 
+            btnReservas.Location = new Point(950, 10);
+            btnReservas.Name = "btnReservas";
+            btnReservas.Size = new Size(100, 35);
+            btnReservas.TabIndex = 21;
+            btnReservas.Text = "Reservas";
+            btnReservas.UseVisualStyleBackColor = true;
+            btnReservas.Click += btnReservas_Click;
+            // 
+            // btnFactura
+            // 
+            btnFactura.Location = new Point(950, 55);
+            btnFactura.Name = "btnFactura";
+            btnFactura.Size = new Size(100, 35);
+            btnFactura.TabIndex = 22;
+            btnFactura.Text = "Factura";
+            btnFactura.UseVisualStyleBackColor = true;
+            btnFactura.Click += btnFactura_Click;
+            // 
+            // btnCocina
+            // 
+            btnCocina.Location = new Point(830, 55);
+            btnCocina.Name = "btnCocina";
+            btnCocina.Size = new Size(100, 35);
+            btnCocina.TabIndex = 23;
+            btnCocina.Text = "Vista Cocina";
+            btnCocina.UseVisualStyleBackColor = true;
+            btnCocina.Click += btnCocina_Click;
+            // 
+            // btnConfiguracion
+            // 
+            btnConfiguracion.Location = new Point(710, 55);
+            btnConfiguracion.Name = "btnConfiguracion";
+            btnConfiguracion.Size = new Size(130, 35);
+            btnConfiguracion.TabIndex = 24;
+            btnConfiguracion.Text = "Configuración";
+            btnConfiguracion.UseVisualStyleBackColor = true;
+            btnConfiguracion.Click += btnConfiguracion_Click;
+            // 
+            // btnRegresar
+            // 
+            btnRegresar.Location = new Point(20, 670);
+            btnRegresar.Name = "btnRegresar";
+            btnRegresar.Size = new Size(100, 35);
+            btnRegresar.TabIndex = 25;
+            btnRegresar.Text = "Cerrar";
+            btnRegresar.UseVisualStyleBackColor = true;
+            btnRegresar.Click += btnRegresar_Click;
+            // 
             // FrmPlano
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(982, 848);
+            ClientSize = new Size(1163, 848);
+            Controls.Add(btnRegresar);
+            Controls.Add(btnConfiguracion);
+            Controls.Add(btnCocina);
+            Controls.Add(btnFactura);
+            Controls.Add(btnReservas);
             Controls.Add(pnlPlano);
             Controls.Add(lblLeyenda);
             Controls.Add(btnModoEdicion);
@@ -203,5 +263,10 @@ namespace RestauranteReservas.Presentacion
         private Button btnModoEdicion;
         private Label lblLeyenda;
         private Panel pnlPlano;
+        private Button btnReservas;
+        private Button btnFactura;
+        private Button btnCocina;
+        private Button btnConfiguracion;
+        private Button btnRegresar;
     }
 }

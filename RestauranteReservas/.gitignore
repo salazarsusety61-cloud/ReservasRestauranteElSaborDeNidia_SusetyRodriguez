@@ -1,0 +1,23 @@
+# Carpetas de compilación
+bin/
+obj/
+
+# Archivos de Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Archivos de configuración local
+*.config
+!Web.config
+!App.config
+
+# Archivos del sistema operativo
+Thumbs.db
+.DS_Store
+
+# Archivos de respaldo
+*~
+*.bak
