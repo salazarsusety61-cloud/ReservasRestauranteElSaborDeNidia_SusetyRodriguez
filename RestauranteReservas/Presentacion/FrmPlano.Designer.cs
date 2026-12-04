@@ -38,6 +38,7 @@ namespace RestauranteReservas.Presentacion
             btnCocina = new Button();
             btnConfiguracion = new Button();
             btnRegresar = new Button();
+            btnMisReservas = new Button();
             SuspendLayout();
             // 
             // lblFecha
@@ -215,11 +216,24 @@ namespace RestauranteReservas.Presentacion
             btnRegresar.UseVisualStyleBackColor = true;
             btnRegresar.Click += btnRegresar_Click;
             // 
+            // btnMisReservas
+            // 
+            btnMisReservas.BackColor = Color.LightBlue;
+            btnMisReservas.ForeColor = Color.Black;
+            btnMisReservas.Location = new Point(389, 53);
+            btnMisReservas.Name = "btnMisReservas";
+            btnMisReservas.Size = new Size(120, 35);
+            btnMisReservas.TabIndex = 26;
+            btnMisReservas.Text = "Mis Reservas";
+            btnMisReservas.UseVisualStyleBackColor = false;
+            btnMisReservas.Click += btnMisReservas_Click;
+            // 
             // FrmPlano
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1163, 848);
+            Controls.Add(btnMisReservas);
             Controls.Add(btnRegresar);
             Controls.Add(btnConfiguracion);
             Controls.Add(btnCocina);
@@ -268,5 +282,6 @@ namespace RestauranteReservas.Presentacion
         private Button btnCocina;
         private Button btnConfiguracion;
         private Button btnRegresar;
+        private Button btnMisReservas;
     }
 }

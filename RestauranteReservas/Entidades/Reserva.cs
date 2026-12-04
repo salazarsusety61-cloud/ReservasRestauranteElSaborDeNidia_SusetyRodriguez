@@ -15,5 +15,6 @@ namespace RestauranteReservas.Entidades
         public int CantidadPersonas { get; set; }
         public string Observaciones { get; set; } = string.Empty;
         public string Estado { get; set; } = "Confirmada";
+        public string? ClienteNombre { get; internal set; }
     }
 }

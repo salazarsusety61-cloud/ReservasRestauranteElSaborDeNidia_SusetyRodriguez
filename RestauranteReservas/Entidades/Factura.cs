@@ -29,6 +29,7 @@ namespace RestauranteReservas.Entidades
         public string NombreRestaurante { get; set; } = "El Sabor de Nidia";
 
         public List<DetalleFactura> Lineas { get; set; } = new List<DetalleFactura>();
+        public decimal Iva { get; internal set; }
     }
 
     public class DetalleFactura

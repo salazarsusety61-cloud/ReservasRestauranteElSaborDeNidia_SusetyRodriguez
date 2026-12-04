@@ -22,12 +22,31 @@ namespace RestauranteReservas.Presentacion
 
         private void btnVerDetalle_Click(object sender, EventArgs e)
         {
-
+            MessageBox.Show("Aquí se mostrará el detalle y la factura de la reserva seleccionada.", "Ver Detalle");
         }
 
         private void btnCancelar_Click(object sender, EventArgs e)
         {
+            DialogResult respuesta = MessageBox.Show(
+                "¿Seguro que quieres cancelar esta reserva?",
+                "Confirmar",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
 
+            if (respuesta == DialogResult.Yes)
+            {
+                MessageBox.Show("Reserva cancelada correctamente.", "Éxito");
+            }
+        }
+
+        private void FrmMisReservas_Load(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnCerrar_Click(object sender, EventArgs e)
+        {
+            this.Close(); // Cierra esta ventana y vuelve al plan
         }
     }
 }

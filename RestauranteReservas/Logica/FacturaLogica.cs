@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using RestauranteReservas.Datos;
 using RestauranteReservas.Entidades;
 
@@ -9,6 +10,26 @@ namespace RestauranteReservas.Logica
         // Valores por defecto desde configuración
         public static decimal PorcentajeServicio { get; set; } = 10m;
         public static decimal PorcentajeIva { get; set; } = 13m;
+        public static Factura CalcularDesdeConfiguracion(Reserva reserva, decimal precioReservaBase)
+        {
+            var config = ConfiguracionDatos.ObtenerActual();
+
+            var factura = new Factura
+            {
+                ReservaId = reserva.Id,
+                Fecha = DateTime.Now,
+                NombreCliente = reserva.ClienteNombre ?? "Cliente",
+                Subtotal = precioReservaBase,
+                PorcentajeServicio = config.PorcentajeServicio,
+                PorcentajeIva = config.PorcentajeIva
+            };
+
+            factura.MontoServicio = factura.Subtotal * (config.PorcentajeServicio / 100m);
+            factura.MontoIva = factura.Subtotal * (config.PorcentajeIva / 100m);
+            factura.Total = factura.Subtotal + factura.MontoServicio + factura.MontoIva;
+
+            return factura;
+        }
 
         // Validar que los datos de la factura sean correctos
         public static string ValidarFactura(Factura factura)
@@ -57,7 +78,7 @@ namespace RestauranteReservas.Logica
         // Formatear montos para mostrar en pantalla
         public static string FormatearColones(decimal monto)
         {
-            return "₡" + monto.ToString("N0");
+            return "₡" + monto.ToString("N2");
         }
     }
 }

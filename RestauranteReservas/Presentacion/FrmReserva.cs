@@ -1,5 +1,6 @@
 ﻿using RestauranteReservas.Datos;
 using RestauranteReservas.Logica;
+using RestauranteReservas.Entidades;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,6 +15,8 @@ namespace RestauranteReservas.Presentacion
         private readonly string _nombreClienteInicial;
         private List<MesaDatos.FilaMesa> _mesas = new List<MesaDatos.FilaMesa>();
         private List<PlatoDatos.FilaPlato> _platosDisponibles = new List<PlatoDatos.FilaPlato>();
+        private Factura? _facturaGenerada; // Guardamos la factura creada
+
         private void CerrarSesion()
         {
             var conf = MessageBox.Show("¿Desea cerrar sesión y volver al inicio de sesión?",
@@ -25,19 +28,32 @@ namespace RestauranteReservas.Presentacion
             login.ShowDialog();
             Close();
         }
+
         private void RecalcularTotalesEnPantalla(IEnumerable<(decimal PrecioUnitario, int Cantidad)> platosSeleccionados,
-    Label lblSubtotal, Label lblServicio, Label lblIva, Label lblTotal)
+            Label lblSubtotal, Label lblServicio, Label lblIva, Label lblTotal)
         {
-            var calc = FacturaLogica.CalcularDesdeConfiguracion(platosSeleccionados);
-            lblSubtotal.Text = $"Subtotal: {FacturaLogica.FormatearColones(calc.Subtotal)}";
-            lblServicio.Text = $"Servicio ({calc.PorcentajeServicio:0.##}%): {FacturaLogica.FormatearColones(calc.MontoServicio)}";
-            lblIva.Text = $"IVA ({calc.PorcentajeIva:0.##}%): {FacturaLogica.FormatearColones(calc.MontoIva)}";
-            lblTotal.Text = $"Total a pagar: {FacturaLogica.FormatearColones(calc.Total)}";
+            decimal subtotal = platosSeleccionados.Sum(p => p.PrecioUnitario * p.Cantidad);
+            var config = ConfiguracionDatos.ObtenerActual();
+
+            decimal servicio = subtotal * (config.PorcentajeServicio / 100m);
+            decimal iva = subtotal * (config.PorcentajeIva / 100m);
+            decimal total = subtotal + servicio + iva;
+
+            lblSubtotal.Text = $"Subtotal: {FacturaLogica.FormatearColones(subtotal)}";
+            lblServicio.Text = $"Servicio ({config.PorcentajeServicio:0.##}%): {FacturaLogica.FormatearColones(servicio)}";
+            lblIva.Text = $"IVA ({config.PorcentajeIva:0.##}%): {FacturaLogica.FormatearColones(iva)}";
+            lblTotal.Text = $"Total a pagar: {FacturaLogica.FormatearColones(total)}";
         }
 
         private void AlConfirmarReserva(int reservaId)
         {
-            var resFac = FacturaDatos.GuardarOActualizarPorReserva(reservaId);
+            if (_facturaGenerada == null)
+            {
+                MessageBox.Show("No hay datos de factura para guardar.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            var resFac = FacturaDatos.GuardarOActualizarPorReserva(reservaId, _facturaGenerada);
             if (!resFac.Exito)
             {
                 MessageBox.Show($"Reserva confirmada, pero ocurrió un problema al generar la factura: {resFac.Mensaje}",
@@ -52,6 +68,7 @@ namespace RestauranteReservas.Presentacion
                 frm.ShowDialog(this);
             }
         }
+
         private readonly TimeSpan _horaApertura = new TimeSpan(11, 0, 0);
         private readonly TimeSpan _horaCierre = new TimeSpan(22, 0, 0);
         private const int DuracionMaximaMinutos = 120;
@@ -100,36 +117,6 @@ namespace RestauranteReservas.Presentacion
             CargarPlatosDisponibles();
         }
 
-        //private void CargarMesas()
-        //{
-        //    try
-        //    {
-        //        _mesas = MesaDatos.ObtenerTodas()
-        //            .Where(m => !m.FueraServicio)
-        //            .ToList();
-
-        //        cboMesa.DataSource = null;
-        //        cboMesa.DisplayMember = nameof(MesaDatos.FilaMesa.Numero);
-        //        cboMesa.ValueMember = nameof(MesaDatos.FilaMesa.Id);
-        //        cboMesa.DataSource = _mesas;
-
-        //        if (MesaSeleccionadaId > 0 && _mesas.Any(m => m.Id == MesaSeleccionadaId))
-        //        {
-        //            cboMesa.SelectedValue = MesaSeleccionadaId;
-        //        }
-        //        else if (MesaNumero > 0)
-        //        {
-        //            var match = _mesas.FirstOrDefault(m => m.Numero == MesaNumero);
-        //            if (match != null) cboMesa.SelectedValue = match.Id;
-        //        }
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        MessageBox.Show("Error al cargar mesas: " + ex.Message, "Error",
-        //            MessageBoxButtons.OK, MessageBoxIcon.Error);
-        //    }
-        //}
-
         private void CargarMesas()
         {
             try
@@ -168,7 +155,6 @@ namespace RestauranteReservas.Presentacion
                 );
             }
         }
-
 
         private void CargarPlatosDisponibles()
         {
@@ -211,7 +197,6 @@ namespace RestauranteReservas.Presentacion
             personas = (int)nudPersonas.Value;
             error = string.Empty;
 
-            // 1. Campos obligatorios
             if (mesaElegida == null || cboMesa.SelectedIndex < 0)
             {
                 error = "Debe seleccionar una mesa.";
@@ -219,11 +204,10 @@ namespace RestauranteReservas.Presentacion
             }
             if (personas <= 0)
             {
-                error = "La cantidad de personas es obligatoria y debe ser mayor que 0.";
+                error = "La cantidad de personas es obligatoria y debe ser mayor a 0.";
                 return false;
             }
 
-            // 2. Fecha y hora no pueden estar en el pasado
             DateTime inicioCompleto = fecha.Add(inicio);
             if (fecha < DateTime.Today || (fecha == DateTime.Today && inicioCompleto < DateTime.Now))
             {
@@ -231,21 +215,18 @@ namespace RestauranteReservas.Presentacion
                 return false;
             }
 
-            // 3. Hora de fin posterior a hora de inicio
             if (fin <= inicio)
             {
                 error = "La hora de fin debe ser posterior a la hora de inicio.";
                 return false;
             }
 
-            // 4. Dentro del horario de atención
             if (inicio < _horaApertura || fin > _horaCierre)
             {
                 error = $"La reserva debe estar dentro del horario de atención ({_horaApertura:hh\\:mm} a {_horaCierre:hh\\:mm}).";
                 return false;
             }
 
-            // 5. Duración máxima configurada
             double duracionMinutos = (fin - inicio).TotalMinutes;
             if (duracionMinutos > DuracionMaximaMinutos)
             {
@@ -253,14 +234,12 @@ namespace RestauranteReservas.Presentacion
                 return false;
             }
 
-            // 6. Cantidad de personas no supera capacidad de la mesa
             if (personas > mesaElegida.Capacidad)
             {
                 error = $"La cantidad de personas ({personas}) supera la capacidad de la mesa #{mesaElegida.Numero} ({mesaElegida.Capacidad}).";
                 return false;
             }
 
-            // 7. Regla de disponibilidad (sin choque con reservas activas)
             bool hayChoque = ReservaDatos.ExisteConflictoHorario(mesaElegida.Id, fecha, inicio, fin, 0);
             if (hayChoque)
             {
@@ -299,10 +278,14 @@ namespace RestauranteReservas.Presentacion
                 return;
             }
 
+            // Calcular el subtotal con los platos seleccionados
+            var platosSeleccionados = new List<(decimal PrecioUnitario, int Cantidad)>();
             foreach (var item in clbPlatos.CheckedItems)
             {
                 if (item is PlatoDatos.FilaPlato plato)
                 {
+                    platosSeleccionados.Add((plato.Precio, 1));
+
                     var resLinea = DetalleOrdenDatos.GuardarLinea(
                         resReserva.IdGenerado,
                         plato.Id,
@@ -318,8 +301,25 @@ namespace RestauranteReservas.Presentacion
                 }
             }
 
+            // Crear la factura
+            decimal subtotalReserva = platosSeleccionados.Any()
+                ? platosSeleccionados.Sum(p => p.PrecioUnitario * p.Cantidad)
+                : 5000m; // Precio base si no hay platos
+
+            var reservaTemp = new Reserva
+            {
+                Id = resReserva.IdGenerado,
+                ClienteNombre = txtNombreCliente.Text.Trim()
+            };
+
+            _facturaGenerada = FacturaLogica.CalcularDesdeConfiguracion(reservaTemp, subtotalReserva);
+
             MessageBox.Show("Reserva guardada correctamente.", "Éxito",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+            // Guardar y mostrar factura
+            AlConfirmarReserva(resReserva.IdGenerado);
+
             DialogResult = DialogResult.OK;
             Close();
         }

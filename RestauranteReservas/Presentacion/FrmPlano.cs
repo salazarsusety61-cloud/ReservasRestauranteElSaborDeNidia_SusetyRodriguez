@@ -618,13 +618,19 @@ namespace RestauranteReservas.Presentacion
         private void btnReservas_Click(object sender, EventArgs e)
         {
             FrmReserva frm = new FrmReserva();
-            frm.ShowDialog();                           
+            frm.ShowDialog();
 
         }
 
         private void btnRegresar_Click(object sender, EventArgs e)
         {
             this.Close();
+        }
+
+        private void btnMisReservas_Click(object sender, EventArgs e)
+        {
+            FrmMisReservas frm = new FrmMisReservas();
+            frm.ShowDialog();
         }
     }
 }
