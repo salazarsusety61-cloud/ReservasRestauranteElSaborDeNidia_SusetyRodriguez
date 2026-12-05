@@ -39,6 +39,7 @@ namespace RestauranteReservas.Presentacion
             btnConfiguracion = new Button();
             btnRegresar = new Button();
             btnMisReservas = new Button();
+            btnBuscarReservas = new Button();
             SuspendLayout();
             // 
             // lblFecha
@@ -228,11 +229,22 @@ namespace RestauranteReservas.Presentacion
             btnMisReservas.UseVisualStyleBackColor = false;
             btnMisReservas.Click += btnMisReservas_Click;
             // 
+            // btnBuscarReservas
+            // 
+            btnBuscarReservas.Location = new Point(1056, 31);
+            btnBuscarReservas.Name = "btnBuscarReservas";
+            btnBuscarReservas.Size = new Size(110, 35);
+            btnBuscarReservas.TabIndex = 27;
+            btnBuscarReservas.Text = "Buscar Reservas";
+            btnBuscarReservas.UseVisualStyleBackColor = true;
+            btnBuscarReservas.Click += btnBuscarReservas_Click;
+            // 
             // FrmPlano
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1163, 848);
+            Controls.Add(btnBuscarReservas);
             Controls.Add(btnMisReservas);
             Controls.Add(btnRegresar);
             Controls.Add(btnConfiguracion);
@@ -283,5 +295,6 @@ namespace RestauranteReservas.Presentacion
         private Button btnConfiguracion;
         private Button btnRegresar;
         private Button btnMisReservas;
+        private Button btnBuscarReservas;
     }
 }

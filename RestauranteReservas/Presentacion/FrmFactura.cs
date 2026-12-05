@@ -1,14 +1,21 @@
 ﻿using System;
 using System.Windows.Forms;
+using iText.Kernel.Pdf;
+using iText.Layout;
+using iText.Layout.Element;
+using iText.Layout.Properties;
 using RestauranteReservas.Entidades;
 
 namespace RestauranteReservas.Presentacion
 {
     public partial class FrmFactura : Form
     {
-        private Factura? _factura;
-
         public FrmFactura()
+        {
+            InitializeComponent();
+        }
+
+        public FrmFactura(int value)
         {
             InitializeComponent();
             this.Shown += FrmFactura_Shown;
@@ -26,16 +33,20 @@ namespace RestauranteReservas.Presentacion
             lblTotal = new Label();
             btnCerrar = new Button();
             btnDescargar = new Button();
+            dgvDetalle = new DataGridView();
+            lblMensaje = new Label();
+            ((System.ComponentModel.ISupportInitialize)dgvDetalle).BeginInit();
             SuspendLayout();
             // 
             // lblTitulo
             // 
             lblTitulo.AutoSize = true;
-            lblTitulo.Location = new Point(81, 44);
+            lblTitulo.Font = new Font("Showcard Gothic", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lblTitulo.Location = new Point(153, 62);
             lblTitulo.Name = "lblTitulo";
-            lblTitulo.Size = new Size(71, 20);
+            lblTitulo.Size = new Size(196, 26);
             lblTitulo.TabIndex = 0;
-            lblTitulo.Text = "FACTURA";
+            lblTitulo.Text = "FACTURA DE VENTA";
             lblTitulo.Click += label1_Click;
             // 
             // lblNumFactura
@@ -71,7 +82,7 @@ namespace RestauranteReservas.Presentacion
             // lblDetalle
             // 
             lblDetalle.AutoSize = true;
-            lblDetalle.Location = new Point(30, 232);
+            lblDetalle.Location = new Point(12, 232);
             lblDetalle.Name = "lblDetalle";
             lblDetalle.Size = new Size(149, 20);
             lblDetalle.TabIndex = 4;
@@ -110,7 +121,7 @@ namespace RestauranteReservas.Presentacion
             // 
             // btnCerrar
             // 
-            btnCerrar.Location = new Point(189, 569);
+            btnCerrar.Location = new Point(153, 569);
             btnCerrar.Name = "btnCerrar";
             btnCerrar.Size = new Size(94, 29);
             btnCerrar.TabIndex = 8;
@@ -120,7 +131,7 @@ namespace RestauranteReservas.Presentacion
             // 
             // btnDescargar
             // 
-            btnDescargar.Location = new Point(89, 569);
+            btnDescargar.Location = new Point(30, 569);
             btnDescargar.Name = "btnDescargar";
             btnDescargar.Size = new Size(94, 29);
             btnDescargar.TabIndex = 9;
@@ -128,9 +139,29 @@ namespace RestauranteReservas.Presentacion
             btnDescargar.UseVisualStyleBackColor = true;
             btnDescargar.Click += btnDescargar_Click;
             // 
+            // dgvDetalle
+            // 
+            dgvDetalle.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dgvDetalle.Location = new Point(190, 101);
+            dgvDetalle.Name = "dgvDetalle";
+            dgvDetalle.RowHeadersWidth = 51;
+            dgvDetalle.Size = new Size(300, 188);
+            dgvDetalle.TabIndex = 10;
+            // 
+            // lblMensaje
+            // 
+            lblMensaje.AutoSize = true;
+            lblMensaje.Location = new Point(39, 449);
+            lblMensaje.Name = "lblMensaje";
+            lblMensaje.Size = new Size(411, 20);
+            lblMensaje.TabIndex = 11;
+            lblMensaje.Text = "¡Gracias por preferir El Sabor de Nidia! Su pedido #[número]";
+            // 
             // FrmFactura
             // 
-            ClientSize = new Size(282, 646);
+            ClientSize = new Size(554, 646);
+            Controls.Add(lblMensaje);
+            Controls.Add(dgvDetalle);
             Controls.Add(btnDescargar);
             Controls.Add(btnCerrar);
             Controls.Add(lblTotal);
@@ -142,6 +173,7 @@ namespace RestauranteReservas.Presentacion
             Controls.Add(lblNumFactura);
             Controls.Add(lblTitulo);
             Name = "FrmFactura";
+            ((System.ComponentModel.ISupportInitialize)dgvDetalle).EndInit();
             ResumeLayout(false);
             PerformLayout();
 
@@ -161,7 +193,7 @@ namespace RestauranteReservas.Presentacion
                 if (control.Name == "lblCliente") control.Text = "María López";
                 if (control.Name == "lblDetalle") control.Text = "Plato especial x2, Refrescos x2";
                 if (control.Name == "lblSubtotal") control.Text = "₡15.000";
-                if (control.Name == "lblImpuesto") control.Text = "₡1.950";
+                if (control.Name == "lblIva") control.Text = "₡1.950";
                 if (control.Name == "lblTotal") control.Text = "₡16.950";
             }
 
@@ -242,45 +274,118 @@ namespace RestauranteReservas.Presentacion
         }
 
         private Button btnDescargar;
+        private Factura _factura;
 
         private void btnDescargar_Click(object sender, EventArgs e)
         {
             try
             {
                 SaveFileDialog guardar = new SaveFileDialog();
-                guardar.Filter = "Archivo PDF (*.pdf)|*.pdf";
+                guardar.Filter = "Archivo PDF (.pdf)|.pdf";
                 guardar.FileName = "Factura.pdf";
 
                 if (guardar.ShowDialog() == DialogResult.OK)
                 {
-                    string contenido = "                FACTURA\r\n" +
-                                       "================================\r\n" +
-                                       "Número: 0001\r\n" +
-                                       "Fecha: " + DateTime.Now.ToShortDateString() + "\r\n" +
-                                       "Cliente: María López\r\n" +
-                                       "--------------------------------\r\n" +
-                                       "Detalle:\r\n" +
-                                       "- Ensalada César × 1      ₡8,500.00\r\n" +
-                                       "- Refresco × 2           ₡6,450.00\r\n" +
-                                       "--------------------------------\r\n" +
-                                       "Subtotal:   ₡14,950.00\r\n" +
-                                       "IVA (13%):  ₡1,943.50\r\n" +
-                                       "TOTAL:      ₡16,893.50\r\n" +
-                                       "\r\n" +
-                                       "¡Gracias por su preferencia!";
+                    using (var writer = new iText.Kernel.Pdf.PdfWriter(guardar.FileName))
+                    using (var pdf = new iText.Kernel.Pdf.PdfDocument(writer))
+                    using (var documento = new iText.Layout.Document(pdf))
+                    {
+                        // Título
+                        documento.Add(
+                            new iText.Layout.Element.Paragraph("FACTURA")
+                                .SetTextAlignment(
+                                    iText.Layout.Properties.TextAlignment.CENTER)
+                                .SetFontSize(22)
 
-                    System.IO.File.WriteAllText(guardar.FileName, contenido);
 
-                    MessageBox.Show(" Factura guardada correctamente en:\n" + guardar.FileName,
-                        "PDF Generado", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        );
+
+                        documento.Add(
+                            new iText.Layout.Element.Paragraph("Restaurante")
+                                .SetTextAlignment(
+                                    iText.Layout.Properties.TextAlignment.CENTER)
+                        );
+
+                        documento.Add(
+                            new iText.Layout.Element.Paragraph(
+                                "========================================")
+                        );
+
+                        // Información de la factura
+                        documento.Add(new iText.Layout.Element.Paragraph(
+                            "Número: 0001"));
+
+                        documento.Add(new iText.Layout.Element.Paragraph(
+                            "Fecha: " + DateTime.Now.ToShortDateString()));
+
+                        documento.Add(new iText.Layout.Element.Paragraph(
+                            "Cliente: María López"));
+
+                        documento.Add(new iText.Layout.Element.Paragraph(
+                            "\nDetalle de consumo:"));
+
+                        // Tabla de productos
+                        var tabla = new iText.Layout.Element.Table(
+                            new float[] { 3, 1, 2, 2 })
+                            .UseAllAvailableWidth();
+
+                        tabla.AddHeaderCell("Producto");
+                        tabla.AddHeaderCell("Cant.");
+                        tabla.AddHeaderCell("Precio");
+                        tabla.AddHeaderCell("Total");
+
+                        tabla.AddCell("Ensalada César");
+                        tabla.AddCell("1");
+                        tabla.AddCell("₡8,500.00");
+                        tabla.AddCell("₡8,500.00");
+
+                        tabla.AddCell("Refresco");
+                        tabla.AddCell("2");
+                        tabla.AddCell("₡3,225.00");
+                        tabla.AddCell("₡6,450.00");
+
+                        documento.Add(tabla);
+
+                        // Totales
+                        documento.Add(new iText.Layout.Element.Paragraph(
+                            "\nSubtotal: ₡14,950.00"));
+
+                        documento.Add(new iText.Layout.Element.Paragraph(
+                            "IVA (13%): ₡1,943.50"));
+
+                        documento.Add(
+                            new iText.Layout.Element.Paragraph(
+                                "TOTAL: ₡16,893.50")
+                                .SetFontSize(14)
+                        );
+
+                        // Mensaje final
+                        documento.Add(
+                            new iText.Layout.Element.Paragraph(
+                                "\n¡Gracias por su preferencia!")
+                                .SetTextAlignment(
+                                    iText.Layout.Properties.TextAlignment.CENTER)
+                        );
+                    }
+
+                    MessageBox.Show(
+                        "Factura generada correctamente en:\n" + guardar.FileName,
+                        "PDF Generado",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Error al guardar: " + ex.Message,
-                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(
+                    "Error al generar el PDF: " + ex.Message,
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
-
         }
+
+        private DataGridView dgvDetalle;
+        private Label lblMensaje;
     }
 }

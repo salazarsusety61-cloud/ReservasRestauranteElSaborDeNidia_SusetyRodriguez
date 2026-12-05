@@ -216,6 +216,7 @@
             dgvPlatos.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvPlatos.Size = new Size(607, 175);
             dgvPlatos.TabIndex = 18;
+            dgvPlatos.CellContentClick += dgvPlatos_CellContentClick;
             // 
             // FrmAdministrarPlatos
             // 

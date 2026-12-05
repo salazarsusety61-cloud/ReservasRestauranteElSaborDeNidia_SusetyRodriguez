@@ -25,6 +25,7 @@
             btnCancelar = new Button();
             lblMensaje = new Label();
             lblTitulo = new Label();
+            btnRegistrar = new Button();
             SuspendLayout();
             // 
             // lblUsuario
@@ -106,11 +107,22 @@
             lblTitulo.Text = "El Sabor de Nidia";
             lblTitulo.TextAlign = ContentAlignment.MiddleCenter;
             // 
+            // btnRegistrar
+            // 
+            btnRegistrar.Location = new Point(40, 280);
+            btnRegistrar.Name = "btnRegistrar";
+            btnRegistrar.Size = new Size(103, 47);
+            btnRegistrar.TabIndex = 7;
+            btnRegistrar.Text = "Registrarse";
+            btnRegistrar.UseVisualStyleBackColor = true;
+            btnRegistrar.Click += btnRegistrar_Click;
+            // 
             // FrmLogin
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(502, 373);
+            Controls.Add(btnRegistrar);
             Controls.Add(lblTitulo);
             Controls.Add(lblMensaje);
             Controls.Add(btnCancelar);
@@ -139,5 +151,6 @@
         private System.Windows.Forms.Button btnCancelar;
         private System.Windows.Forms.Label lblMensaje;
         private System.Windows.Forms.Label lblTitulo;
+        private Button btnRegistrar;
     }
 }

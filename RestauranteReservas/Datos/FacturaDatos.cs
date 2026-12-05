@@ -7,115 +7,114 @@ namespace RestauranteReservas.Datos
 {
     public static class FacturaDatos
     {
-        public static Factura? ObtenerUltima()
+        private static void BtnDescargar_Click(object sender, EventArgs e)
         {
             try
             {
-                using (var cn = Conexion.ObtenerConexion())
-                {
-                    cn.Open();
-                    const string sql = @"
-                        SELECT id, reserva_id, fecha, subtotal, iva, total, nombre_cliente
-                        FROM factura
-                        ORDER BY id DESC
-                        LIMIT 1;";
+                SaveFileDialog guardar = new SaveFileDialog();
+                guardar.Filter = "Archivo PDF (.pdf)|.pdf";
+                guardar.FileName = "Factura.pdf";
 
-                    using (var cmd = new MySqlCommand(sql, cn))
-                    using (var leer = cmd.ExecuteReader())
+                if (guardar.ShowDialog() == DialogResult.OK)
+                {
+                    using (var writer = new iText.Kernel.Pdf.PdfWriter(guardar.FileName))
+                    using (var pdf = new iText.Kernel.Pdf.PdfDocument(writer))
+                    using (var documento = new iText.Layout.Document(pdf))
                     {
-                        if (leer.Read())
-                        {
-                            return new Factura
-                            {
-                                Id = leer.GetInt32("id"),
-                                ReservaId = leer.GetInt32("reserva_id"),
-                                Fecha = leer.GetDateTime("fecha"),
-                                Subtotal = leer.GetDecimal("subtotal"),
-                                Iva = leer.GetDecimal("iva"),
-                                Total = leer.GetDecimal("total"),
-                                NombreCliente = leer.GetString("nombre_cliente")
-                            };
-                        }
+                        // Título
+                        documento.Add(
+                            new iText.Layout.Element.Paragraph("FACTURA")
+                                .SetTextAlignment(
+                                    iText.Layout.Properties.TextAlignment.CENTER)
+                                .SetFontSize(22)
+
+
+                        );
+
+                        documento.Add(
+                            new iText.Layout.Element.Paragraph("Restaurante")
+                                .SetTextAlignment(
+                                    iText.Layout.Properties.TextAlignment.CENTER)
+                        );
+
+                        documento.Add(
+                            new iText.Layout.Element.Paragraph(
+                                "========================================")
+                        );
+
+                        // Información de la factura
+                        documento.Add(new iText.Layout.Element.Paragraph(
+                            "Número: 0001"));
+
+                        documento.Add(new iText.Layout.Element.Paragraph(
+                            "Fecha: " + DateTime.Now.ToShortDateString()));
+
+                        documento.Add(new iText.Layout.Element.Paragraph(
+                            "Cliente: María López"));
+
+                        documento.Add(new iText.Layout.Element.Paragraph(
+                            "\nDetalle de consumo:"));
+
+                        // Tabla de productos
+                        var tabla = new iText.Layout.Element.Table(
+                            new float[] { 3, 1, 2, 2 })
+                            .UseAllAvailableWidth();
+
+                        tabla.AddHeaderCell("Producto");
+                        tabla.AddHeaderCell("Cant.");
+                        tabla.AddHeaderCell("Precio");
+                        tabla.AddHeaderCell("Total");
+
+                        tabla.AddCell("Ensalada César");
+                        tabla.AddCell("1");
+                        tabla.AddCell("₡8,500.00");
+                        tabla.AddCell("₡8,500.00");
+
+                        tabla.AddCell("Refresco");
+                        tabla.AddCell("2");
+                        tabla.AddCell("₡3,225.00");
+                        tabla.AddCell("₡6,450.00");
+
+                        documento.Add(tabla);
+
+                        // Totales
+                        documento.Add(new iText.Layout.Element.Paragraph(
+                            "\nSubtotal: ₡14,950.00"));
+
+                        documento.Add(new iText.Layout.Element.Paragraph(
+                            "IVA (13%): ₡1,943.50"));
+
+                        documento.Add(
+                            new iText.Layout.Element.Paragraph(
+                                "TOTAL: ₡16,893.50")
+                                .SetFontSize(14)
+                        );
+
+                        // Mensaje final
+                        documento.Add(
+                            new iText.Layout.Element.Paragraph(
+                                "\n¡Gracias por su preferencia!")
+                                .SetTextAlignment(
+                                    iText.Layout.Properties.TextAlignment.CENTER)
+                        );
                     }
+
+                    MessageBox.Show(
+                        "Factura generada correctamente en:\n" + guardar.FileName,
+                        "PDF Generado",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
                 }
             }
             catch (Exception ex)
             {
-                Console.WriteLine("Error en FacturaDatos: " + ex.Message);
-            }
-            return null;
-        }
-
-        public static List<Factura> ListarTodas()
-        {
-            var lista = new List<Factura>();
-            try
-            {
-                using (var cn = Conexion.ObtenerConexion())
-                {
-                    cn.Open();
-                    const string sql = @"
-                        SELECT id, reserva_id, fecha, subtotal, iva, total, nombre_cliente
-                        FROM factura
-                        ORDER BY id DESC;";
-
-                    using (var cmd = new MySqlCommand(sql, cn))
-                    using (var leer = cmd.ExecuteReader())
-                    {
-                        while (leer.Read())
-                        {
-                            lista.Add(new Factura
-                            {
-                                Id = leer.GetInt32("id"),
-                                ReservaId = leer.GetInt32("reserva_id"),
-                                Fecha = leer.GetDateTime("fecha"),
-                                Subtotal = leer.GetDecimal("subtotal"),
-                                Iva = leer.GetDecimal("iva"),
-                                Total = leer.GetDecimal("total"),
-                                NombreCliente = leer.GetString("nombre_cliente")
-                            });
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine("Error en FacturaDatos: " + ex.Message);
-            }
-            return lista;
-        }
-
-        public static ResultadoDatos Guardar(Factura factura)
-        {
-            try
-            {
-                using (var cn = Conexion.ObtenerConexion())
-                {
-                    cn.Open();
-                    const string sql = @"
-                        INSERT INTO factura (reserva_id, fecha, subtotal, iva, total, nombre_cliente)
-                        VALUES (@reservaId, @fecha, @subtotal, @iva, @total, @cliente);";
-
-                    using (var cmd = new MySqlCommand(sql, cn))
-                    {
-                        cmd.Parameters.AddWithValue("@reservaId", factura.ReservaId);
-                        cmd.Parameters.AddWithValue("@fecha", factura.Fecha);
-                        cmd.Parameters.AddWithValue("@subtotal", factura.Subtotal);
-                        cmd.Parameters.AddWithValue("@iva", factura.Iva);
-                        cmd.Parameters.AddWithValue("@total", factura.Total);
-                        cmd.Parameters.AddWithValue("@cliente", factura.NombreCliente);
-
-                        cmd.ExecuteNonQuery();
-                    }
-                }
-                return new ResultadoDatos { Exito = true, Mensaje = "Factura guardada correctamente." };
-            }
-            catch (Exception ex)
-            {
-                return new ResultadoDatos { Exito = false, Mensaje = "Error: " + ex.Message };
+                MessageBox.Show(
+                    "Error al generar el PDF: " + ex.Message,
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
         }
-
         public static Factura? ObtenerPorReservaId(int reservaId)
         {
             try
@@ -124,7 +123,8 @@ namespace RestauranteReservas.Datos
                 {
                     cn.Open();
                     const string sql = @"
-                        SELECT id, reserva_id, fecha, subtotal, iva, total, nombre_cliente
+                        SELECT id, reserva_id, fecha_emision, nombre_cliente, numero_mesa,
+                               fecha_reserva, hora_inicio, hora_fin, subtotal, total
                         FROM factura
                         WHERE reserva_id = @reservaId
                         LIMIT 1;";
@@ -132,19 +132,22 @@ namespace RestauranteReservas.Datos
                     using (var cmd = new MySqlCommand(sql, cn))
                     {
                         cmd.Parameters.AddWithValue("@reservaId", reservaId);
-                        using (var leer = cmd.ExecuteReader())
+                        using (var lector = cmd.ExecuteReader())
                         {
-                            if (leer.Read())
+                            if (lector.Read())
                             {
                                 return new Factura
                                 {
-                                    Id = leer.GetInt32("id"),
-                                    ReservaId = leer.GetInt32("reserva_id"),
-                                    Fecha = leer.GetDateTime("fecha"),
-                                    Subtotal = leer.GetDecimal("subtotal"),
-                                    Iva = leer.GetDecimal("iva"),
-                                    Total = leer.GetDecimal("total"),
-                                    NombreCliente = leer.GetString("nombre_cliente")
+                                    Id = lector.GetInt32("id"),
+                                    ReservaId = lector.GetInt32("reserva_id"),
+                                    FechaEmision = lector.GetDateTime("fecha_emision"),
+                                    NombreCliente = lector.GetString("nombre_cliente"),
+                                    NumeroMesa = lector.GetInt32("numero_mesa"),
+                                    FechaReserva = lector.GetDateTime("fecha_reserva"),
+                                    HoraInicio = lector.GetTimeSpan("hora_inicio"),
+                                    HoraFin = lector.GetTimeSpan("hora_fin"),
+                                    Subtotal = lector.GetDecimal("subtotal"),
+                                    Total = lector.GetDecimal("total")
                                 };
                             }
                         }
@@ -158,19 +161,9 @@ namespace RestauranteReservas.Datos
             return null;
         }
 
-        public static ResultadoDatos GuardarOActualizarPorReserva(int reservaId, Factura factura)
-        {
-            var existente = ObtenerPorReservaId(reservaId);
-            if (existente == null)
-            {
-                return Guardar(factura);
-            }
-            return new ResultadoDatos { Exito = true, Mensaje = "La factura ya existe para esta reserva." };
-        }
-
         internal static object GuardarOActualizarPorReserva(int reservaId)
         {
             throw new NotImplementedException();
         }
-    }
-}
+    } 
+} 

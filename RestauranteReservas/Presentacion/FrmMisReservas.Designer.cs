@@ -56,6 +56,7 @@
             dgvReservas.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvReservas.Size = new Size(440, 188);
             dgvReservas.TabIndex = 1;
+            dgvReservas.CellContentClick += dgvReservas_CellContentClick;
             dgvReservas.Click += dgvReservas_CellClick;
             // 
             // btnVerDetalle

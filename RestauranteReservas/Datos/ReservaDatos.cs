@@ -1,6 +1,7 @@
-﻿using System;
+﻿using MySqlConnector;
+using RestauranteReservas.Entidades;
+using System;
 using System.Collections.Generic;
-using MySqlConnector;
 
 namespace RestauranteReservas.Datos
 {
@@ -69,7 +70,7 @@ namespace RestauranteReservas.Datos
             return lista;
         }
 
-        // ✅ MÉTODO AGREGADO PARA FRMPLANO
+        //  MÉTODO AGREGADO PARA FRMPLANO
         public static List<FilaReserva> ListarPorFecha(DateTime fecha)
         {
             var lista = new List<FilaReserva>();
@@ -115,7 +116,7 @@ namespace RestauranteReservas.Datos
             }
             catch
             {
-                // Devuelve lista vacía si hay error
+                
             }
             return lista;
         }
@@ -255,7 +256,7 @@ namespace RestauranteReservas.Datos
             return lista.FindAll(r => r.NombreCliente.Contains(filtroCliente.Trim(),
                                           StringComparison.OrdinalIgnoreCase));
         }
-
+     
         public static ResultadoDatos CambiarEstado(int idReserva, string estado)
         {
             var r = new ResultadoDatos();
@@ -280,7 +281,6 @@ namespace RestauranteReservas.Datos
             }
             return r;
         }
-
         public static ResultadoDatos EliminarConDetalle(int idReserva)
         {
             var r = new ResultadoDatos();
@@ -316,6 +316,11 @@ namespace RestauranteReservas.Datos
                 r.Mensaje = "MySQL " + ex.Number + ": " + ex.Message;
             }
             return r;
+        }
+
+        internal IEnumerable<object> ListarPorUsuario(int usuarioId)
+        {
+            throw new NotImplementedException();
         }
     }
 }

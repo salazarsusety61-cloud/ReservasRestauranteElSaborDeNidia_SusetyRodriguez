@@ -50,9 +50,9 @@ namespace RestauranteReservas.Presentacion
                 var res = UsuarioDatos.RegistrarCliente(nombre, usuario, clave, telefono, correo);
                 if (res.Exito)
                 {
-                    MessageBox.Show("Cliente registrado correctamente. Ya puede iniciar sesión.",
-                        "Registro exitoso", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    Close();
+                    MessageBox.Show("Usuario registrado correctamente. ¡Ahora inicia sesión!");
+                    this.Close();
+
                 }
                 else
                 {

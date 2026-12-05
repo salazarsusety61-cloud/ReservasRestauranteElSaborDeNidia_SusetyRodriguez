@@ -108,8 +108,10 @@ namespace RestauranteReservas.Reportes
                         x.CurrentPageNumber();
                         x.Span(" de ");
                         x.TotalPages();
-                    });
-                });
+                    }
+                    );
+                }
+                );
             }).GeneratePdf(rutaArchivo);
         }
     }

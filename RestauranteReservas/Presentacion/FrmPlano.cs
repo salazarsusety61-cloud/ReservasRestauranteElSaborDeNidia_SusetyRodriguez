@@ -6,11 +6,16 @@ using System.Windows.Forms;
 using RestauranteReservas.Datos;
 using RestauranteReservas.Logica;
 using RestauranteReservas.Entidades;
+using System.ComponentModel;
 
 namespace RestauranteReservas.Presentacion
 {
     public partial class FrmPlano : Form
     {
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public bool EsAdministrador { get; set; }
+        public object UsuarioActual { get; private set; }
+
         private int duracionMaxima = 120;
 
         private int usuarioIdActual;
@@ -21,6 +26,7 @@ namespace RestauranteReservas.Presentacion
         private Color colorDisponible = Color.FromArgb(124, 197, 118);
         private Color colorReservada = Color.FromArgb(240, 173, 78);
         private Color colorFueraServicio = Color.FromArgb(217, 83, 79);
+
 
         public FrmPlano(int usuarioId)
         {
@@ -35,6 +41,15 @@ namespace RestauranteReservas.Presentacion
         {
             lblLeyenda.Text =
                 "🟢 Disponible   🟡 Reservada   🔴 Fuera de servicio";
+
+            // Si NO es administrador, oculta estos botones
+            if (!EsAdministrador)
+            {
+                btnConfiguracion.Visible = false;
+                btnCocina.Visible = false;
+                btnModoEdicion.Visible = false;
+                btnBuscarReservas.Visible = false;
+            }
 
             ConfigurarControles();
             CargarConfiguracion();
@@ -78,50 +93,24 @@ namespace RestauranteReservas.Presentacion
         {
             try
             {
-                string apertura =
-                    MesaDatos.ObtenerConfiguracion("horario_apertura");
+                string apertura = MesaDatos.ObtenerConfiguracion("horario_apertura");
+                string cierre = MesaDatos.ObtenerConfiguracion("horario_cierre");
+                string duracion = MesaDatos.ObtenerConfiguracion("duracion_maxima_min");
+                string disponible = MesaDatos.ObtenerConfiguracion("color_disponible");
+                string reservada = MesaDatos.ObtenerConfiguracion("color_ocupada");
+                string fueraServicio = MesaDatos.ObtenerConfiguracion("color_fuera_servicio");
 
-                string cierre =
-                    MesaDatos.ObtenerConfiguracion("horario_cierre");
-
-                string duracion =
-                    MesaDatos.ObtenerConfiguracion("duracion_maxima_min");
-
-                string disponible =
-                    MesaDatos.ObtenerConfiguracion("color_disponible");
-
-                string reservada =
-                    MesaDatos.ObtenerConfiguracion("color_ocupada");
-
-                string fueraServicio =
-                    MesaDatos.ObtenerConfiguracion("color_fuera_servicio");
-
-                if (!string.IsNullOrEmpty(apertura))
-                    horaApertura = TimeSpan.Parse(apertura);
-
-                if (!string.IsNullOrEmpty(cierre))
-                    horaCierre = TimeSpan.Parse(cierre);
-
-                if (!string.IsNullOrEmpty(duracion))
-                    duracionMaxima = int.Parse(duracion);
-
-                if (!string.IsNullOrEmpty(disponible))
-                    colorDisponible = ColorTranslator.FromHtml(disponible);
-
-                if (!string.IsNullOrEmpty(reservada))
-                    colorReservada = ColorTranslator.FromHtml(reservada);
-
-                if (!string.IsNullOrEmpty(fueraServicio))
-                    colorFueraServicio = ColorTranslator.FromHtml(fueraServicio);
+                if (!string.IsNullOrEmpty(apertura)) horaApertura = TimeSpan.Parse(apertura);
+                if (!string.IsNullOrEmpty(cierre)) horaCierre = TimeSpan.Parse(cierre);
+                if (!string.IsNullOrEmpty(duracion)) duracionMaxima = int.Parse(duracion);
+                if (!string.IsNullOrEmpty(disponible)) colorDisponible = ColorTranslator.FromHtml(disponible);
+                if (!string.IsNullOrEmpty(reservada)) colorReservada = ColorTranslator.FromHtml(reservada);
+                if (!string.IsNullOrEmpty(fueraServicio)) colorFueraServicio = ColorTranslator.FromHtml(fueraServicio);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "No se pudo cargar la configuración:\n" + ex.Message,
-                    "Configuración",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning
-                );
+                MessageBox.Show("No se pudo cargar la configuración:\n" + ex.Message, "Configuración", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                
             }
         }
 
@@ -626,10 +615,19 @@ namespace RestauranteReservas.Presentacion
         {
             this.Close();
         }
-
         private void btnMisReservas_Click(object sender, EventArgs e)
         {
             FrmMisReservas frm = new FrmMisReservas();
+            frm.ShowDialog();
+        }
+        private void btnAdministrarPlatos_Click(object sender, EventArgs e)
+        {
+            FrmAdministrarPlatos frm = new FrmAdministrarPlatos();
+            frm.ShowDialog();
+        }
+        private void btnBuscarReservas_Click(object sender, EventArgs e)
+        {
+            FrmBuscarReservas frm = new FrmBuscarReservas();
             frm.ShowDialog();
         }
     }

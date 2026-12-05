@@ -33,10 +33,14 @@ namespace RestauranteReservas.Presentacion
                 {
                     lblMensaje.Text = string.Empty;
                     Hide();
+
                     using (var frmPlano = new FrmPlano(resultado.Id))
                     {
+                        // ✅ Pasamos si es administrador al formulario principal
+                        frmPlano.EsAdministrador = (resultado.Rol == "Administrador");
                         frmPlano.ShowDialog();
                     }
+
                     Show();
                     txtContrasenia.Clear();
                     txtUsuario.Focus();
@@ -85,6 +89,12 @@ namespace RestauranteReservas.Presentacion
                 btnIngresar.PerformClick();
                 e.SuppressKeyPress = true;
             }
+        }
+
+        private void btnRegistrar_Click(object sender, EventArgs e)
+        {
+            FrmRegistro registro = new FrmRegistro();
+            registro.ShowDialog();
         }
     }
 }

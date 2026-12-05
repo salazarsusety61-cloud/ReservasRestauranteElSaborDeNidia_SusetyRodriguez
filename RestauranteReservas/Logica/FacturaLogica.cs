@@ -80,5 +80,10 @@ namespace RestauranteReservas.Logica
         {
             return "₡" + monto.ToString("N2");
         }
+
+        internal static object CalcularDesdeConfiguracion(IEnumerable<(decimal PrecioUnitario, int Cantidad)> platosSeleccionados)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

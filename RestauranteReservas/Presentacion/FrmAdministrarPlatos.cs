@@ -293,5 +293,10 @@ namespace RestauranteReservas.Presentacion
         {
             Close();
         }
+
+        private void dgvPlatos_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+
+        }
     }
 }

@@ -227,9 +227,9 @@
             // clbPlatos
             // 
             clbPlatos.FormattingEnabled = true;
-            clbPlatos.Location = new Point(6, 37);
+            clbPlatos.Location = new Point(6, 26);
             clbPlatos.Name = "clbPlatos";
-            clbPlatos.Size = new Size(150, 48);
+            clbPlatos.Size = new Size(150, 92);
             clbPlatos.TabIndex = 19;
             // 
             // FrmReserva
