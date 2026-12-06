@@ -26,62 +26,96 @@ namespace RestauranteReservas.Presentacion
 
         private void InitializeComponent()
         {
-            this.components = new System.ComponentModel.Container();
-            this.dtpFecha = new DateTimePicker();
-            this.btnActualizar = new Button();
-            this.dgvOrdenes = new DataGridView();
-            this.lblResumen = new Label();
-
-            var panelTop = new Panel
-            {
-                Dock = DockStyle.Top,
-                Height = 54,
-                Padding = new Padding(12)
-            };
-
-            var lblFecha = new Label
-            {
-                Text = "Fecha de servicio:",
-                AutoSize = true,
-                Location = new Point(12, 18)
-            };
-
-            this.dtpFecha.Format = DateTimePickerFormat.Short;
-            this.dtpFecha.Location = new Point(130, 14);
-            this.dtpFecha.Width = 130;
-
-            this.btnActualizar.Text = "Actualizar";
-            this.btnActualizar.Location = new Point(275, 13);
-            this.btnActualizar.Size = new Size(100, 27);
-
-            this.lblResumen.AutoSize = true;
-            this.lblResumen.Location = new Point(400, 18);
-            this.lblResumen.Font = new Font(this.Font, FontStyle.Bold);
-
-            panelTop.Controls.AddRange(new Control[] { lblFecha, this.dtpFecha, this.btnActualizar, this.lblResumen });
-
-            ((System.ComponentModel.ISupportInitialize)(this.dgvOrdenes)).BeginInit();
-            this.dgvOrdenes.Dock = DockStyle.Fill;
-            this.dgvOrdenes.ReadOnly = true;
-            this.dgvOrdenes.AllowUserToAddRows = false;
-            this.dgvOrdenes.AllowUserToDeleteRows = false;
-            this.dgvOrdenes.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            this.dgvOrdenes.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-
-            this.AutoScaleMode = AutoScaleMode.Font;
-            this.ClientSize = new Size(844, 481);
-            this.StartPosition = FormStartPosition.CenterParent;
-            this.Text = "Vista de Cocina — Órdenes por Fecha";
-
-            this.Controls.Add(this.dgvOrdenes);
-            this.Controls.Add(panelTop);
-
-            ((System.ComponentModel.ISupportInitialize)(this.dgvOrdenes)).EndInit();
-            this.ResumeLayout(false);
-            this.PerformLayout();
+            dtpFecha = new DateTimePicker();
+            btnActualizar = new Button();
+            dgvOrdenes = new DataGridView();
+            lblResumen = new Label();
+            panelTop = new Panel();
+            lblFecha = new Label();
+            ((System.ComponentModel.ISupportInitialize)dgvOrdenes).BeginInit();
+            panelTop.SuspendLayout();
+            SuspendLayout();
+            // 
+            // dtpFecha
+            // 
+            dtpFecha.Format = DateTimePickerFormat.Short;
+            dtpFecha.Location = new Point(130, 14);
+            dtpFecha.Name = "dtpFecha";
+            dtpFecha.Size = new Size(130, 27);
+            dtpFecha.TabIndex = 1;
+            // 
+            // btnActualizar
+            // 
+            btnActualizar.Location = new Point(275, 13);
+            btnActualizar.Name = "btnActualizar";
+            btnActualizar.Size = new Size(100, 27);
+            btnActualizar.TabIndex = 2;
+            btnActualizar.Text = "Actualizar";
+            // 
+            // dgvOrdenes
+            // 
+            dgvOrdenes.AllowUserToAddRows = false;
+            dgvOrdenes.AllowUserToDeleteRows = false;
+            dgvOrdenes.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvOrdenes.ColumnHeadersHeight = 29;
+            dgvOrdenes.Dock = DockStyle.Fill;
+            dgvOrdenes.Location = new Point(0, 0);
+            dgvOrdenes.Name = "dgvOrdenes";
+            dgvOrdenes.ReadOnly = true;
+            dgvOrdenes.RowHeadersWidth = 51;
+            dgvOrdenes.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvOrdenes.Size = new Size(844, 481);
+            dgvOrdenes.TabIndex = 0;
+            // 
+            // lblResumen
+            // 
+            lblResumen.AutoSize = true;
+            lblResumen.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblResumen.Location = new Point(400, 18);
+            lblResumen.Name = "lblResumen";
+            lblResumen.Size = new Size(0, 20);
+            lblResumen.TabIndex = 3;
+            // 
+            // panelTop
+            // 
+            panelTop.Controls.Add(lblFecha);
+            panelTop.Controls.Add(dtpFecha);
+            panelTop.Controls.Add(btnActualizar);
+            panelTop.Controls.Add(lblResumen);
+            panelTop.Location = new Point(0, 0);
+            panelTop.Name = "panelTop";
+            panelTop.Size = new Size(200, 100);
+            panelTop.TabIndex = 1;
+            // 
+            // lblFecha
+            // 
+            lblFecha.Location = new Point(0, 0);
+            lblFecha.Name = "lblFecha";
+            lblFecha.Size = new Size(100, 23);
+            lblFecha.TabIndex = 0;
+            // 
+            // FrmCocina
+            // 
+            AutoScaleDimensions = new SizeF(8F, 20F);
+            AutoScaleMode = AutoScaleMode.Font;
+            BackgroundImage = Properties.Resources.WhatsApp_Image_2026_12_05_at_12_27_41_AM_png;
+            BackgroundImageLayout = ImageLayout.Stretch;
+            ClientSize = new Size(844, 481);
+            Controls.Add(dgvOrdenes);
+            Controls.Add(panelTop);
+            Name = "FrmCocina";
+            StartPosition = FormStartPosition.CenterParent;
+            Text = "Vista de Cocina — Órdenes por Fecha";
+            ((System.ComponentModel.ISupportInitialize)dgvOrdenes).EndInit();
+            panelTop.ResumeLayout(false);
+            panelTop.PerformLayout();
+            ResumeLayout(false);
         }
 
         #endregion
+
+        private Panel panelTop;
+        private Label lblFecha;
     }
 #nullable disable
 }

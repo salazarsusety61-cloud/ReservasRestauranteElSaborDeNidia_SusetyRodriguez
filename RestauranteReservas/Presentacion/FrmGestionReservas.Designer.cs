@@ -107,6 +107,16 @@
             ResumeLayout(false);
         }
 
+        private void FrmGestionReservas_Load(object sender, EventArgs e)
+        {
+            throw new NotImplementedException();
+        }
+
+        private void dgvReservas_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+            throw new NotImplementedException();
+        }
+
         #endregion
 
         private DataGridView dgvReservas;

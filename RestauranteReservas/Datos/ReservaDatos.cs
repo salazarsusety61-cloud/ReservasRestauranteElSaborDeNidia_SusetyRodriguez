@@ -318,7 +318,12 @@ namespace RestauranteReservas.Datos
             return r;
         }
 
-        internal IEnumerable<object> ListarPorUsuario(int usuarioId)
+        internal static IEnumerable<object> ListarPorUsuario(int usuarioId)
+        {
+            throw new NotImplementedException();
+        }
+
+        internal static object ListarPorUsuario(object usuarioId)
         {
             throw new NotImplementedException();
         }

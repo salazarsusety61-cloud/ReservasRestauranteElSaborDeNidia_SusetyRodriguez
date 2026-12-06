@@ -31,7 +31,7 @@
             // lblUsuario
             // 
             lblUsuario.AutoSize = true;
-            lblUsuario.Location = new Point(69, 120);
+            lblUsuario.Location = new Point(69, 158);
             lblUsuario.Name = "lblUsuario";
             lblUsuario.Size = new Size(62, 20);
             lblUsuario.TabIndex = 6;
@@ -39,7 +39,7 @@
             // 
             // txtUsuario
             // 
-            txtUsuario.Location = new Point(149, 116);
+            txtUsuario.Location = new Point(149, 155);
             txtUsuario.Margin = new Padding(3, 4, 3, 4);
             txtUsuario.Name = "txtUsuario";
             txtUsuario.Size = new Size(228, 27);
@@ -49,7 +49,7 @@
             // lblContrasenia
             // 
             lblContrasenia.AutoSize = true;
-            lblContrasenia.Location = new Point(69, 173);
+            lblContrasenia.Location = new Point(69, 200);
             lblContrasenia.Name = "lblContrasenia";
             lblContrasenia.Size = new Size(86, 20);
             lblContrasenia.TabIndex = 5;
@@ -57,7 +57,7 @@
             // 
             // txtContrasenia
             // 
-            txtContrasenia.Location = new Point(149, 169);
+            txtContrasenia.Location = new Point(161, 197);
             txtContrasenia.Margin = new Padding(3, 4, 3, 4);
             txtContrasenia.Name = "txtContrasenia";
             txtContrasenia.Size = new Size(228, 27);
@@ -66,7 +66,7 @@
             // 
             // btnIngresar
             // 
-            btnIngresar.Location = new Point(149, 280);
+            btnIngresar.Location = new Point(235, 280);
             btnIngresar.Margin = new Padding(3, 4, 3, 4);
             btnIngresar.Name = "btnIngresar";
             btnIngresar.Size = new Size(103, 47);
@@ -77,7 +77,7 @@
             // 
             // btnCancelar
             // 
-            btnCancelar.Location = new Point(274, 280);
+            btnCancelar.Location = new Point(372, 280);
             btnCancelar.Margin = new Padding(3, 4, 3, 4);
             btnCancelar.Name = "btnCancelar";
             btnCancelar.Size = new Size(103, 47);
@@ -99,8 +99,9 @@
             // lblTitulo
             // 
             lblTitulo.AutoSize = true;
+            lblTitulo.BackColor = Color.Transparent;
             lblTitulo.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
-            lblTitulo.Location = new Point(114, 27);
+            lblTitulo.Location = new Point(1, 9);
             lblTitulo.Name = "lblTitulo";
             lblTitulo.Size = new Size(261, 41);
             lblTitulo.TabIndex = 0;
@@ -109,7 +110,7 @@
             // 
             // btnRegistrar
             // 
-            btnRegistrar.Location = new Point(40, 280);
+            btnRegistrar.Location = new Point(98, 280);
             btnRegistrar.Name = "btnRegistrar";
             btnRegistrar.Size = new Size(103, 47);
             btnRegistrar.TabIndex = 7;
@@ -121,6 +122,8 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
+            BackgroundImage = Properties.Resources.WhatsApp_Image_2026_12_05_at_12_27_41_AM_png;
+            BackgroundImageLayout = ImageLayout.Stretch;
             ClientSize = new Size(502, 373);
             Controls.Add(btnRegistrar);
             Controls.Add(lblTitulo);

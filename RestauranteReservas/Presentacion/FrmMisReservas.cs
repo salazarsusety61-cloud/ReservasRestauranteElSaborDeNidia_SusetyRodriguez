@@ -22,15 +22,59 @@ namespace RestauranteReservas.Presentacion
         }
         private int usuarioActualId; // Asignas este valor al abrir la ventana
         private int usuarioIdConectado;
-
+        private int _usuarioId;
+        private readonly string _rol;
         private void CargarReservas()
         {
-            dgvReservas.DataSource = ReservaDatos.ListarPorUsuario(usuarioActualId);
-        }
+            try
+            {
+                // Obtenemos las reservas del usuario que inició sesión
+                var lista = ReservaDatos.ListarPorUsuario(_usuarioId);
 
+                // Limpiamos lo que haya antes
+                dgvReservas.DataSource = null;
+
+                // Mostramos la lista en la tabla
+                dgvReservas.DataSource = lista;
+
+                // Opcional: Ajustamos los encabezados para que se vean bonito
+                dgvReservas.AutoGenerateColumns = true;
+                dgvReservas.Refresh();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error al cargar reservas: " + ex.Message);
+                dgvReservas.DataSource = ReservaDatos.ListarPorUsuario(usuarioActualId);
+            }
+        }
         private void btnVerDetalle_Click(object sender, EventArgs e)
         {
-            MessageBox.Show("Aquí se mostrará el detalle y la factura de la reserva seleccionada.", "Ver Detalle");
+            // Primero verificamos si hay una fila seleccionada
+            if (dgvReservas.SelectedRows.Count == 0)
+            {
+                MessageBox.Show("Por favor, selecciona una reserva de la lista primero.",
+                    "Seleccionar reserva", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            try
+            {
+                // Obtenemos el ID de la reserva seleccionada
+                var filaSeleccionada = dgvReservas.SelectedRows[0];
+                int reservaId = Convert.ToInt32(filaSeleccionada.Cells["Id"].Value);
+
+                // Abrimos la factura o el detalle de la reserva
+                using (var frmFactura = new FrmFactura(reservaId))
+                {
+                    frmFactura.ShowDialog();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error al abrir el detalle: " + ex.Message,
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        } 
         }
 
         private void btnCancelar_Click(object sender, EventArgs e)
@@ -49,8 +93,7 @@ namespace RestauranteReservas.Presentacion
 
         private void FrmMisReservas_Load(object sender, EventArgs e)
         {
-            // Trae SOLO las del usuario que inició sesión:
-            var reservas = ReservaDatos.ListarPorUsuario(usuarioIdConectado);
+            CargarReservas();
 
         }
 

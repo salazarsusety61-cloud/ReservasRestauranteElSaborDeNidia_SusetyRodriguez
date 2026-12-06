@@ -156,7 +156,7 @@ namespace RestauranteReservas.Datos
             }
             catch (Exception ex)
             {
-                Console.WriteLine("Error: " + ex.Message);
+                Console.WriteLine("Error al obtener factura: " + ex.Message);
             }
             return null;
         }
