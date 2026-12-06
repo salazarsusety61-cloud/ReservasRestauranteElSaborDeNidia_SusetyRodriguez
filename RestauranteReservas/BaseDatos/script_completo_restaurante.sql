@@ -2,12 +2,12 @@
 -- Script de la base de datos: restaurante "El Sabor de Nidia"
 -- ISB-13 Programacion II - Avance 3 (Integracion con MySQL y pruebas)
 -- Ejecutar COMPLETO en MySQL Workbench (Ctrl + A y boton del rayito).
--- Se puede correr dos veces seguidas: la primera linea borra y recrea todo.
+-- Ejecutar una sola vez en una base nueva. Si ya existe, NO ejecutar de nuevo.
 -- =====================================================================
 
--- 1. Borrar y crear la base desde cero
-DROP DATABASE IF EXISTS restaurante;
-CREATE DATABASE restaurante CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+-- 1. Crear la base si no existe
+-- ATENCIÓN: no se borra la base existente. Ejecutar solo para instalación nueva.
+CREATE DATABASE IF NOT EXISTS restaurante CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 USE restaurante;
 
 -- 2. Creacion de tablas (primero las que no dependen de otras)

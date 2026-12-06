@@ -13,6 +13,7 @@ namespace RestauranteReservas.Presentacion
         public FrmBuscarReservas()
         {
             InitializeComponent();
+            Shown += (s, e) => EstiloRestaurante.Aplicar(this);
         }
     }
 }

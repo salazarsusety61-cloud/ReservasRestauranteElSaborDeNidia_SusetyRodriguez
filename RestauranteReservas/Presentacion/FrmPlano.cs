@@ -1,4 +1,4 @@
-﻿
+
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -14,7 +14,9 @@ namespace RestauranteReservas.Presentacion
     {
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool EsAdministrador { get; set; }
-        public object UsuarioActual { get; private set; }
+        private string nombreUsuario = "";
+        private bool inicializado;
+        public FrmPlano() : this(0) { }
 
         private int duracionMaxima = 120;
 
@@ -28,13 +30,42 @@ namespace RestauranteReservas.Presentacion
         private Color colorFueraServicio = Color.FromArgb(217, 83, 79);
 
 
-        public FrmPlano(int usuarioId)
+        public FrmPlano(int usuarioId, string nombre = "")
         {
             InitializeComponent();
+            DisenarPlano();
 
             usuarioIdActual = usuarioId;
+            nombreUsuario = nombre;
 
             Console.WriteLine(usuarioIdActual.ToString());
+        }
+
+        private Panel barraLateral = null!;
+        private void DisenarPlano()
+        {
+            EstiloRestaurante.Aplicar(this);
+            ClientSize = new Size(1160, 760);
+            MinimumSize = new Size(950,650);
+            WindowState = FormWindowState.Maximized;
+            barraLateral = new Panel { Dock = DockStyle.Left, Width = 205, BackColor = EstiloRestaurante.Cafe };
+            Controls.Add(barraLateral);
+            barraLateral.Controls.Add(EstiloRestaurante.Texto("EL SABOR\nDE NIDIA",15,15,175,75,20,Color.White,true));
+            Button[] navegacion = { btnReservas, btnMisReservas, btnBuscarReservas, btnFactura, btnCocina, btnConfiguracion };
+            for (int i = 0; i < navegacion.Length; i++)
+            {
+                Button b = navegacion[i]; barraLateral.Controls.Add(b); b.SetBounds(15,105+i*51,175,38); EstiloRestaurante.Boton(b,EstiloRestaurante.Oliva);
+            }
+            barraLateral.Controls.Add(btnRegresar); btnRegresar.SetBounds(15,475,175,38); btnRegresar.Text = "Cerrar sesión"; EstiloRestaurante.Boton(btnRegresar,EstiloRestaurante.Oliva);
+            Controls.Add(EstiloRestaurante.Texto("Plano del restaurante",225,10,620,46,23,EstiloRestaurante.Cafe,true));
+            lblFecha.Location = new Point(225,65); dtpFecha.SetBounds(285,62,145,28);
+            lblDesde.Location = new Point(445,65); dtpHoraDesde.SetBounds(505,62,110,28);
+            lblHasta.Location = new Point(630,65); dtpHoraHasta.SetBounds(685,62,110,28);
+            btnActualizar.SetBounds(810,60,115,34);
+            btnAgregar.SetBounds(225,105,115,34); btnEliminar.SetBounds(350,105,115,34); btnGuardar.SetBounds(475,105,115,34); btnModoEdicion.SetBounds(600,105,150,34);
+            lblLeyenda.Location = new Point(225,150); lblLeyenda.BringToFront();
+            pnlPlano.SetBounds(225,185,915,550); pnlPlano.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            pnlPlano.BorderStyle = BorderStyle.FixedSingle;
         }
 
         private void FrmPlano_Load(object sender, EventArgs e)
@@ -49,6 +80,7 @@ namespace RestauranteReservas.Presentacion
                 btnCocina.Visible = false;
                 btnModoEdicion.Visible = false;
                 btnBuscarReservas.Visible = false;
+                btnAgregar.Visible = btnEliminar.Visible = btnGuardar.Visible = btnFactura.Visible = false;
             }
 
             ConfigurarControles();
@@ -59,6 +91,28 @@ namespace RestauranteReservas.Presentacion
             ReservaLogica.HoraCierre = horaCierre;
             ReservaLogica.DuracionMaximaMinutos = duracionMaxima;
 
+
+
+            if (EsAdministrador)
+            {
+                var menu = new Button
+                {
+                    Name = "btnMenuPlatos",
+                    Text = "Menú de platos",
+                    Location = new Point(15, 420),
+                    Size = new Size(175, 38),
+                    Cursor = Cursors.Hand
+                };
+
+                EstiloRestaurante.Boton(menu, EstiloRestaurante.Oliva);
+
+                menu.Click += btnAdministrarPlatos_Click;
+
+                barraLateral.Controls.Add(menu);
+                menu.BringToFront();
+            }
+
+            inicializado = true;
             CargarMesas();
         }
 
@@ -67,7 +121,7 @@ namespace RestauranteReservas.Presentacion
         private void ConfigurarControles()
         {
             pnlPlano.AutoScroll = true;
-            pnlPlano.BackColor = Color.WhiteSmoke;
+            pnlPlano.BackColor = EstiloRestaurante.Crema;
 
             dtpFecha.MinDate = DateTime.Today;
 
@@ -118,6 +172,7 @@ namespace RestauranteReservas.Presentacion
 
         private void CargarMesas()
         {
+            if (!inicializado) return;
             try
             {
                 pnlPlano.Controls.Clear();
@@ -267,6 +322,8 @@ namespace RestauranteReservas.Presentacion
             btn.FlatAppearance.BorderSize = 0;
 
             btn.Tag = mesa.Id;
+            btn.Cursor = Cursors.Hand;
+            btn.ForeColor = EstiloRestaurante.Cafe;
 
             // Determinar apariencia según la forma
             if (mesa.Forma.ToLower() == "redonda")
@@ -551,34 +608,34 @@ namespace RestauranteReservas.Presentacion
 
         private void btnAgregar_Click(object sender, EventArgs e)
         {
-            MessageBox.Show(
-                "Aquí implementaremos el registro de nuevas mesas.",
-                "Agregar mesa"
-            );
+            if (!EsAdministrador) return;
+            using var frm = new FrmAcomodoMesas();
+            frm.ShowDialog(this);
+            CargarMesas();
         }
 
         private void btnEliminar_Click(object sender, EventArgs e)
         {
-            MessageBox.Show(
-                "Selecciona una mesa primero.",
-                "Aviso"
-            );
+            if (!EsAdministrador) return;
+            using var frm = new FrmAcomodoMesas();
+            frm.ShowDialog(this);
+            CargarMesas();
         }
 
         private void btnGuardar_Click(object sender, EventArgs e)
         {
-            MessageBox.Show(
-                "Aquí implementaremos el guardado de cambios.",
-                "Guardar"
-            );
+            if (!EsAdministrador) return;
+            using var frm = new FrmAcomodoMesas();
+            frm.ShowDialog(this);
+            CargarMesas();
         }
 
         private void btnModoEdicion_Click(object sender, EventArgs e)
         {
-            MessageBox.Show(
-                "Modo edición activado.",
-                "Edición"
-            );
+            if (!EsAdministrador) return;
+            using var frm = new FrmAcomodoMesas();
+            frm.ShowDialog(this);
+            CargarMesas();
         }
 
         private void pnlPlano_Paint(object sender, PaintEventArgs e)
@@ -588,26 +645,67 @@ namespace RestauranteReservas.Presentacion
 
         private void btnConfiguracion_Click(object sender, EventArgs e)
         {
-            FrmConfiguracion frm = new FrmConfiguracion();
-            frm.ShowDialog();
+            if (!EsAdministrador)
+                return;
+
+            try
+            {
+                using var frm = new FrmConfiguracion();
+                frm.ShowDialog(this);
+
+                CargarConfiguracion();
+
+                ReservaLogica.HoraApertura = horaApertura;
+                ReservaLogica.HoraCierre = horaCierre;
+                ReservaLogica.DuracionMaximaMinutos = duracionMaxima;
+
+                CargarMesas();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Error al abrir la configuración:\n" + ex.Message,
+                    "Error de configuración",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
+            }
         }
 
         private void btnCocina_Click(object sender, EventArgs e)
         {
-            FrmCocina frm = new FrmCocina();
-            frm.ShowDialog();
+            if (!EsAdministrador)
+                return;
+
+            try
+            {
+                using var frm = new FrmCocina();
+                frm.ShowDialog(this);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Error al abrir la cocina:\n" + ex.Message,
+                    "Error de cocina",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
+            }
         }
+
+
 
         private void btnFactura_Click(object sender, EventArgs e)
         {
-            FrmFactura frm = new FrmFactura();
+            using var frm = new FrmGestionReservas();
             frm.ShowDialog();
         }
 
         private void btnReservas_Click(object sender, EventArgs e)
         {
-            FrmReserva frm = new FrmReserva();
-            frm.ShowDialog();
+            using var frm = new FrmReserva(usuarioIdActual, nombreUsuario) { FechaInicial = dtpFecha.Value.Date, HoraInicioInicial = dtpHoraDesde.Value.TimeOfDay, HoraFinInicial = dtpHoraHasta.Value.TimeOfDay };
+            frm.ShowDialog(this);
+            CargarMesas();
 
         }
 
@@ -617,7 +715,7 @@ namespace RestauranteReservas.Presentacion
         }
         private void btnMisReservas_Click(object sender, EventArgs e)
         {
-            FrmMisReservas frm = new FrmMisReservas();
+            using var frm = new FrmMisReservas(usuarioIdActual);
             frm.ShowDialog();
         }
         private void btnAdministrarPlatos_Click(object sender, EventArgs e)
@@ -627,7 +725,7 @@ namespace RestauranteReservas.Presentacion
         }
         private void btnBuscarReservas_Click(object sender, EventArgs e)
         {
-            FrmBuscarReservas frm = new FrmBuscarReservas();
+            FrmGestionReservas frm = new FrmGestionReservas();
             frm.ShowDialog();
         }
     }

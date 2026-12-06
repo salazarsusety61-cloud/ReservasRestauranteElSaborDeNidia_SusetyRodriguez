@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -29,6 +29,7 @@ namespace RestauranteReservas.Presentacion
         public FrmAcomodoMesas()
         {
             InitializeComponent();
+            Shown += (s, e) => EstiloRestaurante.Aplicar(this);
             StartPosition = FormStartPosition.CenterParent;
 
             ConstruirInterfaz();
@@ -65,7 +66,7 @@ namespace RestauranteReservas.Presentacion
             cboForma.Location = new Point(115, y);
             cboForma.Width = 177;
             cboForma.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboForma.Items.AddRange(new object[] { "Rectangular", "Redonda" });
+            cboForma.Items.AddRange(new object[] { "Rectangular", "Redonda", "Cuadrada" });
             cboForma.SelectedIndex = 0;
             pnlLateral.Controls.Add(cboForma);
             y += 32;
@@ -129,25 +130,11 @@ namespace RestauranteReservas.Presentacion
             var cfg = ConfiguracionLogica.Obtener();
             pnlPlano.BackColor = ColorTranslator.FromHtml(cfg.ColorFondo);
 
-            if (_mesas.Count == 0)
-            {
-                for (int i = 1; i <= 6; i++)
-                {
-                    _mesas.Add(new MesaPlanoItem
-                    {
-                        Id = _siguienteId++,
-                        Numero = i,
-                        Capacidad = i % 2 == 0 ? 4 : 2,
-                        Forma = i % 2 == 0 ? "Rectangular" : "Redonda",
-                        Estado = "Disponible",
-                        Ancho = 95,
-                        Alto = 75,
-                        PosX = 30 + (((i - 1) % 3) * 145),
-                        PosY = 30 + (((i - 1) / 3) * 125)
-                    });
-                }
-            }
-
+            try {
+                _mesas.Clear();
+                foreach (var m in MesaDatos.ObtenerTodas(DateTime.Today, TimeSpan.Zero, TimeSpan.Zero))
+                    _mesas.Add(new MesaPlanoItem { Id=m.Id, Numero=m.Numero, Capacidad=m.Capacidad, Forma=System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(m.Forma), Estado=m.FueraServicio?"Fuera de servicio":"Disponible", Ancho=m.Ancho, Alto=m.Alto, PosX=m.PosicionX, PosY=m.PosicionY });
+            } catch(Exception ex) { MessageBox.Show(ex.Message); }
             RefrescarComboYPlano(_mesas.FirstOrDefault());
         }
 
@@ -307,6 +294,7 @@ namespace RestauranteReservas.Presentacion
                 return;
             }
 
+            try { nueva.Id = Persistir(nueva, true); } catch(Exception ex) { MessageBox.Show(ex.Message); return; }
             _mesas.Add(nueva);
             RefrescarComboYPlano(nueva);
             MessageBox.Show("Mesa agregada al plano.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -336,6 +324,7 @@ namespace RestauranteReservas.Presentacion
                 return;
             }
 
+            try { Persistir(candidata, false); } catch(Exception ex) { MessageBox.Show(ex.Message); return; }
             _seleccionada.Numero = candidata.Numero;
             _seleccionada.Capacidad = candidata.Capacidad;
             _seleccionada.Forma = candidata.Forma;
@@ -364,10 +353,16 @@ namespace RestauranteReservas.Presentacion
                 return;
             }
 
+            try { using var cn=Conexion.ObtenerConexion(); cn.Open(); using var cmd=new MySqlConnector.MySqlCommand("DELETE FROM mesa WHERE id=@id",cn); cmd.Parameters.AddWithValue("@id",_seleccionada.Id); cmd.ExecuteNonQuery(); } catch(Exception ex) { MessageBox.Show("No se pudo eliminar: " + ex.Message); return; }
             _mesas.Remove(_seleccionada);
             _seleccionada = null;
             RefrescarComboYPlano(_mesas.FirstOrDefault());
             MessageBox.Show("Mesa eliminada.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        private int Persistir(MesaPlanoItem m, bool nueva) {
+            using var cn=Conexion.ObtenerConexion(); cn.Open();
+            using var cmd=new MySqlConnector.MySqlCommand(nueva?"INSERT INTO mesa(numero,capacidad,forma,posicion_x,posicion_y,fuera_servicio) VALUES(@n,@c,@f,@x,@y,@e)":"UPDATE mesa SET numero=@n,capacidad=@c,forma=@f,posicion_x=@x,posicion_y=@y,fuera_servicio=@e WHERE id=@id",cn);
+            cmd.Parameters.AddWithValue("@n",m.Numero);cmd.Parameters.AddWithValue("@c",m.Capacidad);cmd.Parameters.AddWithValue("@f",m.Forma.ToLowerInvariant());cmd.Parameters.AddWithValue("@x",m.PosX);cmd.Parameters.AddWithValue("@y",m.PosY);cmd.Parameters.AddWithValue("@e",m.Estado=="Fuera de servicio");cmd.Parameters.AddWithValue("@id",m.Id);cmd.ExecuteNonQuery();return nueva?(int)cmd.LastInsertedId:m.Id;
         }
     }
 }

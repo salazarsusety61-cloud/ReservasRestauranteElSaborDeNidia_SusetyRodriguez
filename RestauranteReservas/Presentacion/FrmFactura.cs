@@ -1,9 +1,9 @@
-﻿using System;
+
+using System;
+using System.Drawing;
+using System.IO;
+using System.Linq;
 using System.Windows.Forms;
-using iText.Kernel.Pdf;
-using iText.Layout;
-using iText.Layout.Element;
-using iText.Layout.Properties;
 using RestauranteReservas.Entidades;
 using RestauranteReservas.Datos;
 
@@ -11,19 +11,50 @@ namespace RestauranteReservas.Presentacion
 {
     public partial class FrmFactura : Form
     {
-        // Variables
         private Factura? _factura = null;
+        private string _errorFactura = "";
 
-        // Constructor vacío — lo necesita el diseñador
         public FrmFactura()
         {
             InitializeComponent();
+
+            Shown += (s, e) =>
+            {
+                EstiloRestaurante.Aplicar(this);
+            };
         }
 
-        // Constructor que recibe un objeto Factura
         public FrmFactura(Factura factura) : this()
         {
             _factura = factura;
+        }
+
+        public FrmFactura(int reservaId) : this()
+        {
+            try
+            {
+                _factura = FacturaDatos.ObtenerPorReservaId(reservaId);
+
+                if (_factura == null)
+                {
+                    var resultado =
+                        FacturaDatos.GuardarOActualizarPorReserva(reservaId);
+
+                    if (resultado.Exito)
+                    {
+                        _factura =
+                            FacturaDatos.ObtenerPorReservaId(reservaId);
+                    }
+                    else
+                    {
+                        _errorFactura = resultado.Mensaje;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _errorFactura = ex.Message;
+            }
         }
 
         private void InitializeComponent()
@@ -32,251 +63,276 @@ namespace RestauranteReservas.Presentacion
             lblNumFactura = new Label();
             lblFecha = new Label();
             lblCliente = new Label();
+            lblMesa = new Label();
             lblDetalle = new Label();
             lblSubtotal = new Label();
+            lblServicio = new Label();
             lblIva = new Label();
             lblTotal = new Label();
+            lblMensaje = new Label();
+
             btnCerrar = new Button();
             btnDescargar = new Button();
             dgvDetalle = new DataGridView();
-            lblMensaje = new Label();
-            ((System.ComponentModel.ISupportInitialize)dgvDetalle).BeginInit();
+
             SuspendLayout();
 
-            lblTitulo.AutoSize = true;
-            lblTitulo.Font = new Font("Showcard Gothic", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblTitulo.Location = new Point(37, 35);
-            lblTitulo.Name = "lblTitulo";
-            lblTitulo.Size = new Size(196, 26);
-            lblTitulo.TabIndex = 0;
-            lblTitulo.Text = "FACTURA DE VENTA";
+            // Ventana principal
+            Text = "Factura - El Sabor de Nidia";
+            ClientSize = new Size(850, 720);
+            MinimumSize = new Size(870, 760);
+            StartPosition = FormStartPosition.CenterScreen;
+            BackColor = Color.White;
+            Font = new Font("Segoe UI", 10F);
 
-            lblNumFactura.AutoSize = true;
-            lblNumFactura.Location = new Point(29, 101);
-            lblNumFactura.Name = "lblNumFactura";
-            lblNumFactura.Size = new Size(87, 20);
-            lblNumFactura.TabIndex = 1;
-            lblNumFactura.Text = "Factura N.º: ";
+            // Título
+            lblTitulo.Text = "EL SABOR DE NIDIA";
+            lblTitulo.Font = new Font(
+                "Segoe UI", 23F, FontStyle.Bold);
 
-            lblFecha.AutoSize = true;
-            lblFecha.Location = new Point(30, 143);
-            lblFecha.Name = "lblFecha";
-            lblFecha.Size = new Size(50, 20);
-            lblFecha.TabIndex = 2;
+            lblTitulo.ForeColor = Color.FromArgb(73, 49, 36);
+            lblTitulo.SetBounds(30, 20, 790, 45);
+            lblTitulo.TextAlign = ContentAlignment.MiddleCenter;
+
+            // Información de la factura
+            lblNumFactura.Text = "Factura N.º:";
+            lblNumFactura.SetBounds(30, 85, 790, 28);
+
             lblFecha.Text = "Fecha:";
+            lblFecha.SetBounds(30, 115, 790, 28);
 
-            lblCliente.AutoSize = true;
-            lblCliente.Location = new Point(30, 183);
-            lblCliente.Name = "lblCliente";
-            lblCliente.Size = new Size(58, 20);
-            lblCliente.TabIndex = 3;
             lblCliente.Text = "Cliente:";
+            lblCliente.SetBounds(30, 145, 790, 28);
 
-            lblDetalle.AutoSize = true;
-            lblDetalle.Location = new Point(12, 232);
-            lblDetalle.Name = "lblDetalle";
-            lblDetalle.Size = new Size(149, 20);
-            lblDetalle.TabIndex = 4;
-            lblDetalle.Text = "Detalle del consumo:";
+            lblMesa.Text = "Mesa:";
+            lblMesa.SetBounds(30, 175, 790, 28);
 
-            lblSubtotal.AutoSize = true;
-            lblSubtotal.Location = new Point(29, 282);
-            lblSubtotal.Name = "lblSubtotal";
-            lblSubtotal.Size = new Size(68, 20);
-            lblSubtotal.TabIndex = 5;
-            lblSubtotal.Text = "Subtotal:";
+            lblDetalle.Text = "DETALLE DEL CONSUMO";
+            lblDetalle.Font = new Font(
+                "Segoe UI", 11F, FontStyle.Bold);
 
-            lblIva.AutoSize = true;
-            lblIva.Location = new Point(37, 334);
-            lblIva.Name = "lblIva";
-            lblIva.Size = new Size(34, 20);
-            lblIva.TabIndex = 6;
-            lblIva.Text = "IVA:";
+            lblDetalle.SetBounds(30, 215, 790, 30);
 
-            lblTotal.AutoSize = true;
-            lblTotal.Location = new Point(37, 394);
-            lblTotal.Name = "lblTotal";
-            lblTotal.Size = new Size(57, 20);
-            lblTotal.TabIndex = 7;
-            lblTotal.Text = "TOTAL: ";
+            // Tabla de platos
+            dgvDetalle.SetBounds(30, 250, 790, 220);
+            dgvDetalle.ReadOnly = true;
+            dgvDetalle.AllowUserToAddRows = false;
+            dgvDetalle.AllowUserToDeleteRows = false;
+            dgvDetalle.RowHeadersVisible = false;
+            dgvDetalle.AutoGenerateColumns = true;
 
-            btnCerrar.Location = new Point(153, 569);
-            btnCerrar.Name = "btnCerrar";
-            btnCerrar.Size = new Size(94, 29);
-            btnCerrar.TabIndex = 8;
-            btnCerrar.Text = "Cerrar";
-            btnCerrar.UseVisualStyleBackColor = true;
-            btnCerrar.Click += btnCerrar_Click;
+            dgvDetalle.AutoSizeColumnsMode =
+                DataGridViewAutoSizeColumnsMode.Fill;
 
-            btnDescargar.Location = new Point(30, 569);
-            btnDescargar.Name = "btnDescargar";
-            btnDescargar.Size = new Size(94, 29);
-            btnDescargar.TabIndex = 9;
+            dgvDetalle.BackgroundColor = Color.White;
+
+            // Montos
+            lblSubtotal.SetBounds(30, 485, 790, 28);
+            lblServicio.SetBounds(30, 515, 790, 28);
+            lblIva.SetBounds(30, 545, 790, 28);
+            lblTotal.SetBounds(30, 575, 790, 35);
+
+            lblTotal.Font = new Font(
+                "Segoe UI", 15F, FontStyle.Bold);
+
+            lblTotal.ForeColor = Color.DarkGreen;
+
+            // Mensaje de agradecimiento
+            lblMensaje.SetBounds(30, 615, 790, 30);
+            lblMensaje.TextAlign =
+                ContentAlignment.MiddleCenter;
+
+            // Botón descargar
             btnDescargar.Text = "Descargar PDF";
-            btnDescargar.UseVisualStyleBackColor = true;
+            btnDescargar.SetBounds(30, 660, 200, 40);
+            btnDescargar.Cursor = Cursors.Hand;
             btnDescargar.Click += btnDescargar_Click;
 
-            dgvDetalle.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvDetalle.Location = new Point(216, 207);
-            dgvDetalle.Name = "dgvDetalle";
-            dgvDetalle.RowHeadersWidth = 51;
-            dgvDetalle.Size = new Size(300, 188);
-            dgvDetalle.TabIndex = 10;
+            // Botón cerrar
+            btnCerrar.Text = "Cerrar";
+            btnCerrar.SetBounds(620, 660, 200, 40);
+            btnCerrar.Cursor = Cursors.Hand;
+            btnCerrar.Click += btnCerrar_Click;
 
-            lblMensaje.AutoSize = true;
-            lblMensaje.Location = new Point(39, 449);
-            lblMensaje.Name = "lblMensaje";
-            lblMensaje.Size = new Size(411, 20);
-            lblMensaje.TabIndex = 11;
-            lblMensaje.Text = "¡Gracias por preferir El Sabor de Nidia! Su pedido #[número]";
+            Controls.AddRange(new Control[]
+            {
+                lblTitulo,
+                lblNumFactura,
+                lblFecha,
+                lblCliente,
+                lblMesa,
+                lblDetalle,
+                dgvDetalle,
+                lblSubtotal,
+                lblServicio,
+                lblIva,
+                lblTotal,
+                lblMensaje,
+                btnDescargar,
+                btnCerrar
+            });
 
-            AutoScaleDimensions = new SizeF(8F, 20F);
-            AutoScaleMode = AutoScaleMode.Font;
-            BackgroundImageLayout = ImageLayout.Stretch;
-            ClientSize = new Size(762, 646);
-            Controls.Add(lblMensaje);
-            Controls.Add(dgvDetalle);
-            Controls.Add(btnDescargar);
-            Controls.Add(btnCerrar);
-            Controls.Add(lblTotal);
-            Controls.Add(lblIva);
-            Controls.Add(lblSubtotal);
-            Controls.Add(lblDetalle);
-            Controls.Add(lblCliente);
-            Controls.Add(lblFecha);
-            Controls.Add(lblNumFactura);
-            Controls.Add(lblTitulo);
-            Name = "FrmFactura";
-            Text = "FACTURA";
             Load += FrmFactura_Load;
-            ((System.ComponentModel.ISupportInitialize)dgvDetalle).EndInit();
+
             ResumeLayout(false);
-            PerformLayout();
         }
 
         private void FrmFactura_Load(object sender, EventArgs e)
         {
-            if (_factura != null)
+            if (_factura == null)
             {
-                // Mostramos los datos reales de la factura
-                lblNumFactura.Text = _factura.Id.ToString("D5");
-                lblFecha.Text = _factura.FechaEmision.ToString("dd/MM/yyyy");
-                lblCliente.Text = _factura.NombreCliente;
+                btnDescargar.Enabled = false;
 
-                lblSubtotal.Text = $"₡{_factura.Subtotal:N0}";
-                lblIva.Text = $"₡{_factura.MontoIva:N0}";
-                lblTotal.Text = $"₡{_factura.Total:N0}";
-
-                lblMensaje.Text = $"¡Gracias por preferir El Sabor de Nidia!\nSu pedido #{_factura.Id:D5}";
-            }
-            else
-            {
                 MessageBox.Show(
-                    "No hay datos de factura para mostrar.\nPrimero guarda una factura en la base de datos.",
-                    "Información",
+                    "No se pudo cargar la factura.\n\n" +
+                    _errorFactura,
+                    "Información de factura",
                     MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
+                    MessageBoxIcon.Warning
+                );
+
+                return;
             }
+
+            lblNumFactura.Text =
+                $"Factura N.º: {_factura.Id:D6}";
+
+            lblFecha.Text =
+                $"Fecha: {_factura.FechaEmision:dd/MM/yyyy HH:mm}";
+
+            lblCliente.Text =
+                $"Cliente: {_factura.NombreCliente}";
+
+            lblMesa.Text =
+                $"Mesa: {_factura.NumeroMesa}";
+
+            lblSubtotal.Text =
+                $"Subtotal: ₡{_factura.Subtotal:N2}";
+
+            lblServicio.Text =
+                $"Servicio: ₡{_factura.MontoServicio:N2}";
+
+            lblIva.Text =
+                $"IVA: ₡{_factura.MontoIva:N2}";
+
+            lblTotal.Text =
+                $"TOTAL: ₡{_factura.Total:N2}";
+
+            if (_factura.Lineas != null)
+            {
+                dgvDetalle.DataSource = _factura.Lineas
+                    .Select(d => new
+                    {
+                        Plato = d.Descripcion,
+                        Cantidad = d.Cantidad,
+                        Precio = d.PrecioUnitario,
+                        Importe = d.Cantidad * d.PrecioUnitario
+                    }).ToList();
+
+                if (dgvDetalle.Columns.Contains("Precio"))
+                {
+                    dgvDetalle.Columns["Precio"]
+                        .DefaultCellStyle.Format = "N2";
+                }
+
+                if (dgvDetalle.Columns.Contains("Importe"))
+                {
+                    dgvDetalle.Columns["Importe"]
+                        .DefaultCellStyle.Format = "N2";
+                }
+            }
+
+            lblMensaje.Text =
+                "¡Gracias por preferir El Sabor de Nidia!";
+
+            btnDescargar.Enabled = true;
         }
 
         private void btnCerrar_Click(object sender, EventArgs e)
         {
-            this.Close();
+            Close();
         }
 
         private void btnDescargar_Click(object sender, EventArgs e)
         {
+            if (_factura == null)
+            {
+                MessageBox.Show(
+                    "No hay una factura disponible para descargar.",
+                    "Factura",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
+                );
+
+                return;
+            }
+
+            using var dialog = new SaveFileDialog
+            {
+                Title = "Guardar factura en PDF",
+                Filter = "Archivos PDF (*.pdf)|*.pdf",
+                DefaultExt = "pdf",
+                AddExtension = true,
+                OverwritePrompt = true,
+                FileName = $"Factura_{_factura.Id:D6}.pdf",
+                InitialDirectory = Environment.GetFolderPath(
+                    Environment.SpecialFolder.MyDocuments)
+            };
+
+            if (dialog.ShowDialog(this) != DialogResult.OK)
+                return;
+
             try
             {
-                SaveFileDialog guardar = new SaveFileDialog();
-                guardar.Filter = "Archivo PDF (*.pdf)|*.pdf";
-                guardar.FileName = "Factura_000001.pdf";
+                QuestPDF.Settings.License =
+                    QuestPDF.Infrastructure.LicenseType.Community;
 
-                if (guardar.ShowDialog() == DialogResult.OK)
+                RestauranteReservas.Reportes.FacturaPdf.Generar(
+                    _factura,
+                    dialog.FileName
+                );
+
+                if (!File.Exists(dialog.FileName) ||
+                    new FileInfo(dialog.FileName).Length == 0)
                 {
-                    using (var writer = new PdfWriter(guardar.FileName))
-                    using (var pdf = new PdfDocument(writer))
-                    using (var documento = new Document(pdf))
-                    {
-                        documento.Add(
-                            new Paragraph("FACTURA DE VENTA")
-                                .SetTextAlignment(TextAlignment.CENTER)
-                                .SetFontSize(22)
-                        );
-                        documento.Add(
-                            new Paragraph("El Sabor de Nidia")
-                                .SetTextAlignment(TextAlignment.CENTER)
-                                .SetFontSize(14)
-                        );
-                        documento.Add(new Paragraph("Comida Casera Tradicional")
-                            .SetTextAlignment(TextAlignment.CENTER));
-                        documento.Add(new Paragraph("========================================"));
-
-                        string numFactura = _factura != null ? _factura.Id.ToString("D5") : "000001";
-                        string fecha = _factura != null ? _factura.FechaEmision.ToString("dd/MM/yyyy") : DateTime.Now.ToString("dd/MM/yyyy");
-                        string cliente = _factura != null ? _factura.NombreCliente : "María López";
-                        string subtotal = _factura != null ? _factura.Subtotal.ToString("N0") : "15.000";
-                        string iva = _factura != null ? _factura.MontoIva.ToString("N0") : "1.950";
-                        string total = _factura != null ? _factura.Total.ToString("N0") : "16.950";
-
-                        documento.Add(new Paragraph($"Número: {numFactura}"));
-                        documento.Add(new Paragraph($"Fecha: {fecha}"));
-                        documento.Add(new Paragraph($"Cliente: {cliente}"));
-                        documento.Add(new Paragraph("\nDetalle del consumo:"));
-
-                        var tabla = new Table(new float[] { 3, 1, 2, 2 }).UseAllAvailableWidth();
-                        tabla.AddHeaderCell("Descripción");
-                        tabla.AddHeaderCell("Cant.");
-                        tabla.AddHeaderCell("Precio");
-                        tabla.AddHeaderCell("Total");
-
-                        tabla.AddCell("Plato especial");
-                        tabla.AddCell("2");
-                        tabla.AddCell("₡7.500");
-                        tabla.AddCell("₡15.000");
-                        tabla.AddCell("Refresco");
-                        tabla.AddCell("2");
-                        tabla.AddCell("₡975");
-                        tabla.AddCell("₡1.950");
-
-                        documento.Add(tabla);
-
-                        documento.Add(new Paragraph($"\nSubtotal: ₡{subtotal}"));
-                        documento.Add(new Paragraph($"IVA (13%): ₡{iva}"));
-                        documento.Add(new Paragraph($"TOTAL: ₡{total}").SetFontSize(14));
-                        documento.Add(new Paragraph("\n¡Gracias por su preferencia!")
-                            .SetTextAlignment(TextAlignment.CENTER));
-                    }
-
-                    MessageBox.Show(
-                        $"Factura generada correctamente en:\n{guardar.FileName}",
-                        "PDF Generado",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Information);
+                    throw new IOException(
+                        "No se pudo crear el archivo PDF.");
                 }
+
+                MessageBox.Show(
+                    "¡Factura descargada correctamente!\n\n" +
+                    "Archivo guardado en:\n" +
+                    dialog.FileName,
+                    "Descarga exitosa",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information
+                );
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    $"Error al generar el PDF: {ex.Message}",
-                    "Error",
+                    "Error al generar el PDF:\n" + ex.Message,
+                    "Error de descarga",
                     MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
+                    MessageBoxIcon.Error
+                );
             }
         }
 
-        // Declaración de controles
         private Label lblTitulo;
         private Label lblNumFactura;
         private Label lblFecha;
         private Label lblCliente;
+        private Label lblMesa;
         private Label lblDetalle;
         private Label lblSubtotal;
+        private Label lblServicio;
         private Label lblIva;
         private Label lblTotal;
+        private Label lblMensaje;
+
         private Button btnCerrar;
         private Button btnDescargar;
         private DataGridView dgvDetalle;
-        private Label lblMensaje;
     }
 }

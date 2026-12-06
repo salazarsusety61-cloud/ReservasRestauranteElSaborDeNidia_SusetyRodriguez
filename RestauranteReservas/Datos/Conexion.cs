@@ -1,18 +1,15 @@
-﻿using MySqlConnector;
 using System;
-
+using System.IO;
+using MySqlConnector;
 namespace RestauranteReservas.Datos
 {
-    // Única clase que conoce la cadena de conexión a MySQL.
-    public static class Conexion
+    public class Conexion
     {
-        public static string CadenaConexion =
-
-            "Server=localhost;Port=3307;Database=restaurante;User ID=root;Password=Uisil2026;";
-
         public static MySqlConnection ObtenerConexion()
         {
-            return new MySqlConnection(CadenaConexion);
+            string ruta = Path.Combine(AppContext.BaseDirectory, "conexion.local.txt");
+            string cadena = File.Exists(ruta) ? File.ReadAllText(ruta).Trim() : "Server=localhost;Port=3307;Database=restaurante;User ID=root;Password=Uisil2026;";
+            return new MySqlConnection(cadena);
         }
     }
 }

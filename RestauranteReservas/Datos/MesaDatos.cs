@@ -1,4 +1,4 @@
-﻿//using MySqlConnector;
+//using MySqlConnector;
 //using System;
 //using System.Collections.Generic;
 
@@ -78,16 +78,16 @@ namespace RestauranteReservas.Datos
     {
         public class FilaMesa
         {
-            public int Id;
-            public int Numero;
-            public int Capacidad;
-            public string Forma = "";
-            public int PosicionX;
-            public int PosicionY;
-            public int Ancho;
-            public int Alto;
-            public bool FueraServicio;
-            public string Estado = "";
+            public int Id { get; set; }
+            public int Numero { get; set; }
+            public int Capacidad { get; set; }
+            public string Forma { get; set; } = "";
+            public int PosicionX { get; set; }
+            public int PosicionY { get; set; }
+            public int Ancho { get; set; }
+            public int Alto { get; set; }
+            public bool FueraServicio { get; set; }
+            public string Estado { get; set; } = "";
         }
 
         // Obtener todas las mesas y sus estados

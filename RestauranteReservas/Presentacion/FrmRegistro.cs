@@ -10,6 +10,7 @@ namespace RestauranteReservas.Presentacion
         public FrmRegistro()
         {
             InitializeComponent();
+            Shown += (s, e) => EstiloRestaurante.Aplicar(this);
             txtClave.PasswordChar = '●';
             txtConfirmarClave.PasswordChar = '●';
         }

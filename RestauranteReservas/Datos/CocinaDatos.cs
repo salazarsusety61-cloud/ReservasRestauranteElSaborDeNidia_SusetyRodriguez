@@ -32,7 +32,7 @@ namespace RestauranteReservas.Datos
                                          JOIN usuario u ON u.id = r.usuario_id
                                          JOIN detalle_orden d ON d.reserva_id = r.id
                                          JOIN plato p ON p.id = d.plato_id
-                                         WHERE r.fecha = @fecha
+                                         WHERE DATE(r.fecha) = @fecha
                                            AND r.estado <> 'Cancelada'
                                          ORDER BY r.hora_inicio ASC, m.numero ASC, p.nombre ASC;";
                     using (var cmd = new MySqlCommand(sql, cn))
@@ -58,7 +58,7 @@ namespace RestauranteReservas.Datos
             }
             catch (MySqlException)
             {
-                lista = new List<FilaOrdenCocina>();
+                throw;
             }
             return lista;
         }

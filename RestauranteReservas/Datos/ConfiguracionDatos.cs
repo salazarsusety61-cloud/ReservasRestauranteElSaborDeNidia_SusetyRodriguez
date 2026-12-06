@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using RestauranteReservas.Entidades;
 using MySqlConnector;
@@ -27,6 +27,8 @@ namespace RestauranteReservas.Datos
 
                         // Asignar cada valor con su conversión
                         cfg.Id = 1;
+                        cfg.ColorFondo = datos.GetValueOrDefault("color_fondo", "#FFFFFF");
+                        cfg.PrecioReserva = decimal.Parse(datos.GetValueOrDefault("precio_reserva", "0"), System.Globalization.CultureInfo.InvariantCulture);
                         cfg.NombreRestaurante = datos.ContainsKey("nombre_restaurante")
                             ? datos["nombre_restaurante"]
                             : "Restaurante";
@@ -57,11 +59,11 @@ namespace RestauranteReservas.Datos
 
                         // ✅ CORRECCIÓN: Convertir a decimal y redondear
                         cfg.PorcentajeServicio = datos.ContainsKey("porcentaje_servicio")
-                            ? Math.Round(Convert.ToDecimal(datos["porcentaje_servicio"]), 0)
+                            ? decimal.Parse(datos["porcentaje_servicio"], System.Globalization.CultureInfo.InvariantCulture)
                             : 10m;
 
                         cfg.PorcentajeIva = datos.ContainsKey("porcentaje_iva")
-                            ? Math.Round(Convert.ToDecimal(datos["porcentaje_iva"]), 0)
+                            ? decimal.Parse(datos["porcentaje_iva"], System.Globalization.CultureInfo.InvariantCulture)
                             : 13m;
                     }
                 }
@@ -82,7 +84,7 @@ namespace RestauranteReservas.Datos
                 {
                     cn.Open();
                     string[] claves = {
-                        "nombre_restaurante", "color_disponible", "color_ocupada",
+                        "nombre_restaurante", "color_fondo", "precio_reserva", "color_disponible", "color_ocupada",
                         "color_fuera_servicio", "horario_apertura", "horario_cierre",
                         "duracion_maxima_min", "porcentaje_servicio", "porcentaje_iva"
                     };
@@ -92,6 +94,8 @@ namespace RestauranteReservas.Datos
                         string valor = clave switch
                         {
                             "nombre_restaurante" => cfg.NombreRestaurante,
+                            "color_fondo" => cfg.ColorFondo,
+                            "precio_reserva" => cfg.PrecioReserva.ToString(System.Globalization.CultureInfo.InvariantCulture),
                             "color_disponible" => cfg.ColorDisponible,
                             "color_ocupada" => cfg.ColorOcupada,
                             "color_fuera_servicio" => cfg.ColorFueraServicio,
@@ -103,7 +107,7 @@ namespace RestauranteReservas.Datos
                             _ => ""
                         };
 
-                        string sql = "UPDATE configuracion SET valor=@valor WHERE clave=@clave;";
+                        string sql = "INSERT INTO configuracion(clave,valor) VALUES(@clave,@valor) ON DUPLICATE KEY UPDATE valor=@valor;";
                         using (var cmd = new MySqlCommand(sql, cn))
                         {
                             cmd.Parameters.AddWithValue("@valor", valor);

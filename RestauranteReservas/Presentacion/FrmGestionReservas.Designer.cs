@@ -1,4 +1,4 @@
-﻿namespace RestauranteReservas.Presentacion
+namespace RestauranteReservas.Presentacion
 {
     partial class FrmGestionReservas
     {
@@ -109,12 +109,12 @@
 
         private void FrmGestionReservas_Load(object sender, EventArgs e)
         {
-            throw new NotImplementedException();
+            // Sin acción adicional.
         }
 
         private void dgvReservas_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
-            throw new NotImplementedException();
+            // Sin acción adicional.
         }
 
         #endregion

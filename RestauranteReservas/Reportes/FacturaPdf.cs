@@ -3,7 +3,6 @@ using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 using RestauranteReservas.Entidades;
-using RestauranteReservas.Logica;
 
 namespace RestauranteReservas.Reportes
 {

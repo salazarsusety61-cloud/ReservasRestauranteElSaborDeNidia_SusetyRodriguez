@@ -1,9 +1,8 @@
-﻿using System;
+using System;
 using System.Linq;
 using RestauranteReservas.Datos;
-using RestauranteReservas.Entidades;
 
-namespace RestauranteReservas.Logica
+namespace RestauranteReservas.Entidades
 {
     public static class FacturaLogica
     {
@@ -18,14 +17,14 @@ namespace RestauranteReservas.Logica
             {
                 ReservaId = reserva.Id,
                 Fecha = DateTime.Now,
-                NombreCliente = reserva.ClienteNombre ?? "Cliente",
+                NombreCliente = reserva.NombreCliente,
                 Subtotal = precioReservaBase,
                 PorcentajeServicio = config.PorcentajeServicio,
                 PorcentajeIva = config.PorcentajeIva
             };
 
             factura.MontoServicio = factura.Subtotal * (config.PorcentajeServicio / 100m);
-            factura.MontoIva = factura.Subtotal * (config.PorcentajeIva / 100m);
+            factura.MontoIva = (factura.Subtotal + factura.MontoServicio) * (config.PorcentajeIva / 100m);
             factura.Total = factura.Subtotal + factura.MontoServicio + factura.MontoIva;
 
             return factura;
@@ -57,7 +56,7 @@ namespace RestauranteReservas.Logica
         {
             factura.Subtotal = factura.Lineas.Sum(l => l.Subtotal);
             factura.MontoServicio = factura.Subtotal * (PorcentajeServicio / 100m);
-            factura.MontoIva = factura.Subtotal * (PorcentajeIva / 100m);
+            factura.MontoIva = (factura.Subtotal + factura.MontoServicio) * (PorcentajeIva / 100m);
             factura.Total = factura.Subtotal + factura.MontoServicio + factura.MontoIva;
         }
 
@@ -81,9 +80,9 @@ namespace RestauranteReservas.Logica
             return "₡" + monto.ToString("N2");
         }
 
-        internal static object CalcularDesdeConfiguracion(IEnumerable<(decimal PrecioUnitario, int Cantidad)> platosSeleccionados)
+        internal static Factura CalcularDesdeConfiguracion(IEnumerable<(decimal PrecioUnitario, int Cantidad)> platosSeleccionados)
         {
-            throw new NotImplementedException();
+            return CalcularDesdeConfiguracion(new Reserva(), platosSeleccionados.Sum(p => p.PrecioUnitario * p.Cantidad));
         }
     }
 }

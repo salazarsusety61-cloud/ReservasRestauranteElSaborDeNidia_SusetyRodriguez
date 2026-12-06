@@ -1,5 +1,5 @@
-﻿using RestauranteReservas.Datos;
-using RestauranteReservas.Logica;
+using RestauranteReservas.Datos;
+using RestauranteReservas.Entidades;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -52,29 +52,36 @@ namespace RestauranteReservas.Presentacion
                 frm.ShowDialog(this);
             }
         }
-        private readonly TimeSpan _horaApertura = new TimeSpan(11, 0, 0);
-        private readonly TimeSpan _horaCierre = new TimeSpan(22, 0, 0);
-        private const int DuracionMaximaMinutos = 120;
+        private TimeSpan _horaApertura = new TimeSpan(11, 0, 0);
+        private TimeSpan _horaCierre = new TimeSpan(22, 0, 0);
+        private int DuracionMaximaMinutos = 120;
 
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
         public int MesaSeleccionadaId { get; set; }
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
         public int MesaNumero { get; set; }
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
         public DateTime? FechaInicial { get; set; }
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
         public TimeSpan? HoraInicioInicial { get; set; }
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
         public TimeSpan? HoraFinInicial { get; set; }
 
-        public FrmReserva() : this(2, "Maria Solis")
+        public FrmReserva() : this(0, "")
         {
         }
 
         public FrmReserva(int usuarioId, string nombreCliente)
         {
-            _usuarioId = usuarioId > 0 ? usuarioId : 2;
+            _usuarioId = usuarioId;
             _nombreClienteInicial = nombreCliente ?? string.Empty;
             InitializeComponent();
+            Shown += (s, e) => EstiloRestaurante.Aplicar(this);
         }
 
         private void FrmReserva_Load(object sender, EventArgs e)
         {
+            try { var cfg = ConfiguracionDatos.ObtenerActual(); _horaApertura = cfg.HoraApertura; _horaCierre = cfg.HoraCierre; DuracionMaximaMinutos = cfg.DuracionMaximaMinutos; } catch(Exception ex) { MessageBox.Show(ex.Message); }
             dtpFecha.MinDate = DateTime.Today;
             dtpFecha.Value = (FechaInicial ?? DateTime.Today) < DateTime.Today
                 ? DateTime.Today
@@ -174,8 +181,8 @@ namespace RestauranteReservas.Presentacion
         {
             try
             {
-                var lista = 
-
+                _platosDisponibles = PlatoDatos.Listar(true);
+                clbPlatos.FormattingEnabled = true;
                 clbPlatos.Items.Clear();
 
                 foreach (var plato in _platosDisponibles)
@@ -282,6 +289,7 @@ namespace RestauranteReservas.Presentacion
                 return;
             }
 
+            if (_usuarioId <= 0) { MessageBox.Show("Inicie sesión primero."); return; }
             string observaciones = txtObservaciones.Text.Trim();
             var resReserva = ReservaDatos.Agregar(
                 _usuarioId,
@@ -319,6 +327,7 @@ namespace RestauranteReservas.Presentacion
                 }
             }
 
+            if (clbPlatos.CheckedItems.Count > 0) AlConfirmarReserva(resReserva.IdGenerado);
             MessageBox.Show("Reserva guardada correctamente.", "Éxito",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             DialogResult = DialogResult.OK;

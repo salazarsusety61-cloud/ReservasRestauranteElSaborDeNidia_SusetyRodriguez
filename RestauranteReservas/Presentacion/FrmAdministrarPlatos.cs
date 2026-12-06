@@ -20,10 +20,45 @@ namespace RestauranteReservas.Presentacion
             { "Bebidas", 4 }
         };
 
+
         public FrmAdministrarPlatos()
         {
             InitializeComponent();
+
+            // Conectar los botones con sus funciones.
+            btnAgregar.Click -= btnAgregar_Click;
+            btnAgregar.Click += btnAgregar_Click;
+
+            btnModificar.Click -= btnModificar_Click;
+            btnModificar.Click += btnModificar_Click;
+
+            btnDesactivar.Click -= btnDesactivar_Click;
+            btnDesactivar.Click += btnDesactivar_Click;
+
+            btnLimpiar.Click -= btnLimpiar_Click;
+            btnLimpiar.Click += btnLimpiar_Click;
+
+            btnCerrar.Click -= btnCerrar_Click;
+            btnCerrar.Click += btnCerrar_Click;
+
+            // Conectar la selección de platillos.
+            dgvPlatos.CellClick -= dgvPlatos_CellClick;
+            dgvPlatos.CellClick += dgvPlatos_CellClick;
+
+            // Conectar el buscador.
+            txtBuscar.TextChanged -= txtBuscar_TextChanged;
+            txtBuscar.TextChanged += txtBuscar_TextChanged;
+
+            Shown += (s, e) => EstiloRestaurante.Aplicar(this);
+
             ConfigurarGrid();
+
+            dgvPlatos.ReadOnly = true;
+            dgvPlatos.MultiSelect = false;
+            dgvPlatos.AllowUserToAddRows = false;
+            dgvPlatos.SelectionMode =
+                DataGridViewSelectionMode.FullRowSelect;
+
             CargarCategorias();
             CargarPlatos();
         }

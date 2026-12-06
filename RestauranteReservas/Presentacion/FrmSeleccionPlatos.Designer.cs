@@ -1,4 +1,4 @@
-﻿namespace RestauranteReservas.Presentacion
+namespace RestauranteReservas.Presentacion
 {
     partial class FrmSeleccionPlatos
     {
@@ -99,12 +99,12 @@
 
         private void FrmSeleccionPlatos_Load(object sender, EventArgs e)
         {
-            throw new NotImplementedException();
+            // Sin acción adicional.
         }
 
         private void lblTotal_Click(object sender, EventArgs e)
         {
-            throw new NotImplementedException();
+            // Sin acción adicional.
         }
 
         #endregion

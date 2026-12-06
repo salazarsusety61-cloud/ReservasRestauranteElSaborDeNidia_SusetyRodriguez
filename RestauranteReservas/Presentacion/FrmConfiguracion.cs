@@ -125,8 +125,32 @@ namespace RestauranteReservas.Presentacion
             dtpCierre.Value = DateTime.Today.Add(_actual.HoraCierre);
             nudDuracion.Value = Math.Clamp(_actual.DuracionMaximaMinutos, 15, 720);
             nudPrecioReserva.Value = _actual.PrecioReserva;
-            nudServicio.Value = _actual.PorcentajeServicio;
-            nudIva.Value = _actual.PorcentajeIva;
+
+            nudServicio.Minimum = 0;
+            nudServicio.Maximum = 100;
+            nudServicio.DecimalPlaces = 2;
+
+            nudServicio.Value = Math.Max(
+                nudServicio.Minimum,
+                Math.Min(
+                    nudServicio.Maximum,
+                    Convert.ToDecimal(_actual.PorcentajeServicio)
+                )
+            );
+
+
+            nudIva.Minimum = 0;
+            nudIva.Maximum = 100;
+            nudIva.DecimalPlaces = 2;
+
+            nudIva.Value = Math.Max(
+                nudIva.Minimum,
+                Math.Min(
+                    nudIva.Maximum,
+                    Convert.ToDecimal(_actual.PorcentajeIva)
+                )
+            );
+
         }
 
         private void BtnGuardar_Click(object? sender, EventArgs e)

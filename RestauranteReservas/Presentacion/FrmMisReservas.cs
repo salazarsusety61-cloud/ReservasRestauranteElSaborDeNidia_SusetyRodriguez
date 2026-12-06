@@ -1,4 +1,4 @@
-﻿using RestauranteReservas.Datos;
+using RestauranteReservas.Datos;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -11,9 +11,15 @@ namespace RestauranteReservas.Presentacion
 {
     public partial class FrmMisReservas : Form
     {
-        public FrmMisReservas()
+        public FrmMisReservas() : this(0) { }
+        public FrmMisReservas(int usuarioId)
         {
+            _usuarioId = usuarioId;
             InitializeComponent();
+            Shown += (s, e) => EstiloRestaurante.Aplicar(this);
+            dgvReservas.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvReservas.ReadOnly = true;
+            dgvReservas.AllowUserToAddRows = false;
         }
 
         private void dgvReservas_CellClick(object sender, EventArgs e)
@@ -44,7 +50,7 @@ namespace RestauranteReservas.Presentacion
             catch (Exception ex)
             {
                 MessageBox.Show("Error al cargar reservas: " + ex.Message);
-                dgvReservas.DataSource = ReservaDatos.ListarPorUsuario(usuarioActualId);
+                
             }
         }
         private void btnVerDetalle_Click(object sender, EventArgs e)
@@ -75,7 +81,7 @@ namespace RestauranteReservas.Presentacion
                     "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         } 
-        }
+        
 
         private void btnCancelar_Click(object sender, EventArgs e)
         {
@@ -87,7 +93,10 @@ namespace RestauranteReservas.Presentacion
 
             if (respuesta == DialogResult.Yes)
             {
-                MessageBox.Show("Reserva cancelada correctamente.", "Éxito");
+                if (dgvReservas.CurrentRow?.DataBoundItem is not ReservaDatos.FilaReserva r || r.UsuarioId != _usuarioId || r.Estado != "Confirmada") return;
+                var resultado = ReservaDatos.CambiarEstado(r.Id, "Cancelada");
+                MessageBox.Show(resultado.Exito ? "Reserva cancelada correctamente." : resultado.Mensaje);
+                CargarReservas();
             }
         }
 

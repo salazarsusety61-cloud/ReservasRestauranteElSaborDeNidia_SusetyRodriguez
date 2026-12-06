@@ -1,4 +1,4 @@
-﻿using System.Drawing;
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace RestauranteReservas.Presentacion
@@ -209,7 +209,7 @@ namespace RestauranteReservas.Presentacion
             // 
             // btnRegresar
             // 
-            btnRegresar.Location = new Point(20, 670);
+            btnRegresar.Location = new Point(950, 760);
             btnRegresar.Name = "btnRegresar";
             btnRegresar.Size = new Size(100, 35);
             btnRegresar.TabIndex = 25;

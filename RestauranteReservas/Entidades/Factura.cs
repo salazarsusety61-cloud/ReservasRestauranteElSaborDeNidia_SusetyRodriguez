@@ -1,4 +1,4 @@
-﻿using QuestPDF.Fluent;
+using QuestPDF.Fluent;
 using System;
 using System.Collections.Generic;
 
@@ -23,10 +23,9 @@ namespace RestauranteReservas.Entidades
         public decimal PorcentajeIva { get; set; } = 13m;
         public List<FacturaDetalle> Lineas { get; set; } = new List<FacturaDetalle>();
 
-        internal void NombreRestaurante(TextDescriptor descriptor)
-        {
-            throw new NotImplementedException();
-        }
+        public string NombreRestaurante { get; set; } = "El Sabor de Nidia";
+        public int Numero => Id;
+        public DateTime Fecha { get => FechaEmision; set => FechaEmision = value; }
     }
 
     //  AGREGA ESTA CLASE AQUÍ
@@ -37,6 +36,7 @@ namespace RestauranteReservas.Entidades
         public int Cantidad { get; set; } = 1;
         public decimal PrecioUnitario { get; set; }
         public decimal SubtotalLinea => Cantidad * PrecioUnitario;
+        public decimal Subtotal => SubtotalLinea;
         public bool EsReserva { get; set; }
         public DateTime Fecha { get; set; }
         public int Numero { get; set; }

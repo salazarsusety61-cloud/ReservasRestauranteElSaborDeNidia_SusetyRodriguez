@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
@@ -13,6 +13,7 @@ namespace RestauranteReservas.Presentacion
         public FrmGestionReservas()
         {
             InitializeComponent();
+            Shown += (s, e) => EstiloRestaurante.Aplicar(this);
             ConfigurarGrid();
             CargarReservas();
         }
@@ -23,7 +24,7 @@ namespace RestauranteReservas.Presentacion
             dgvReservas.ReadOnly = true;
             dgvReservas.AllowUserToAddRows = false;
             dgvReservas.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvReservas.Dock = DockStyle.Fill;
+            dgvReservas.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom;
 
             dgvReservas.Columns.Add(new DataGridViewTextBoxColumn
             {
@@ -82,7 +83,7 @@ namespace RestauranteReservas.Presentacion
             try
             {
                 dgvReservas.DataSource = null;
-                var lista = ReservasDatos.ObtenerTodas();
+                var lista = ReservaDatos.ListarTodas();
                 dgvReservas.DataSource = lista;
             }
             catch (Exception ex)
@@ -131,7 +132,8 @@ namespace RestauranteReservas.Presentacion
             {
                 try
                 {
-                    ReservasDatos.CambiarEstado(id.Value, "Cancelada");
+                    var resultado = ReservaDatos.CambiarEstado(id.Value, "Cancelada");
+                    if (!resultado.Exito) { MessageBox.Show(resultado.Mensaje); return; }
                     MessageBox.Show("Reserva cancelada correctamente.", "Éxito");
                     CargarReservas();
                 }
@@ -155,7 +157,8 @@ namespace RestauranteReservas.Presentacion
 
             try
             {
-                ReservasDatos.CambiarEstado(id.Value, "Completada");
+                var resultado = ReservaDatos.CambiarEstado(id.Value, "Completada");
+                    if (!resultado.Exito) { MessageBox.Show(resultado.Mensaje); return; }
                 MessageBox.Show("Reserva marcada como completada.", "Éxito");
                 CargarReservas();
             }

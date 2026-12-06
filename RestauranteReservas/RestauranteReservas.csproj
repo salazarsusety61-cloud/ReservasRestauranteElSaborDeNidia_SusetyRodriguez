@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -30,4 +30,5 @@
     </EmbeddedResource>
   </ItemGroup>
 
+<ItemGroup><None Update="conexion.local.txt" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
 </Project>

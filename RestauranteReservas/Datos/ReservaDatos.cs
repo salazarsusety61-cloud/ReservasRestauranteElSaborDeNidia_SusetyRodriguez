@@ -1,4 +1,4 @@
-﻿using MySqlConnector;
+using MySqlConnector;
 using RestauranteReservas.Entidades;
 using System;
 using System.Collections.Generic;
@@ -9,17 +9,17 @@ namespace RestauranteReservas.Datos
     {
         public class FilaReserva
         {
-            public int Id;
-            public int UsuarioId;
-            public string NombreCliente = "";
-            public int MesaId;
-            public int NumeroMesa;
-            public DateTime Fecha;
-            public TimeSpan HoraInicio;
-            public TimeSpan HoraFin;
-            public int CantidadPersonas;
-            public string Observaciones = "";
-            public string Estado = "";
+            public int Id { get; set; }
+            public int UsuarioId { get; set; }
+            public string NombreCliente { get; set; } = "";
+            public int MesaId { get; set; }
+            public int NumeroMesa { get; set; }
+            public DateTime Fecha { get; set; }
+            public TimeSpan HoraInicio { get; set; }
+            public TimeSpan HoraFin { get; set; }
+            public int CantidadPersonas { get; set; }
+            public string Observaciones { get; set; } = "";
+            public string Estado { get; set; } = "";
         }
 
         public static List<FilaReserva> ListarTodas()
@@ -318,14 +318,6 @@ namespace RestauranteReservas.Datos
             return r;
         }
 
-        internal static IEnumerable<object> ListarPorUsuario(int usuarioId)
-        {
-            throw new NotImplementedException();
-        }
-
-        internal static object ListarPorUsuario(object usuarioId)
-        {
-            throw new NotImplementedException();
-        }
+        public static List<FilaReserva> ListarPorUsuario(int usuarioId) => ListarTodas().Where(r => r.UsuarioId == usuarioId).ToList();
     }
 }

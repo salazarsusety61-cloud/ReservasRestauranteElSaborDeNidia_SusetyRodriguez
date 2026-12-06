@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -10,12 +10,15 @@ namespace RestauranteReservas.Presentacion
 {
     public partial class FrmSeleccionPlatos : Form
     {
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
         public List<LineaFactura> LineasSeleccionadas { get; private set; } = new List<LineaFactura>();
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
         public decimal Subtotal { get; private set; } = 0m;
 
         public FrmSeleccionPlatos()
         {
             InitializeComponent();
+            Shown += (s, e) => EstiloRestaurante.Aplicar(this);
             ConfigurarGrid();
             CargarPlatos();
             ActualizarTotal();
@@ -85,7 +88,7 @@ namespace RestauranteReservas.Presentacion
         {
             try
             {
-                var lista = PlatoDatos.Listar();
+                var lista = PlatoDatos.Listar(true);
                 dgvPlatos.DataSource = lista;
             }
             catch (Exception ex)
