@@ -31,4 +31,8 @@
   </ItemGroup>
 
 <ItemGroup><None Update="conexion.local.txt" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
+
+<ItemGroup>
+  <Folder Include="Documentos\" />
+</ItemGroup>
 </Project>
