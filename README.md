@@ -57,4 +57,65 @@ El proyecto se organiza mediante una arquitectura en capas:
 
 ## Base de datos
 
-La base de datos se denom
+La base de datos se denomina `restaurante` y contiene nueve tablas:
+
+- usuario
+- mesa
+- reserva
+- categoria_plato
+- plato
+- detalle_orden
+- factura
+- factura_detalle
+- configuracion
+
+## Requisitos de instalación
+
+- Windows 11.
+- Visual Studio 2026.
+- SDK de .NET 10.
+- MySQL Server.
+- MySQL Workbench.
+
+## Instrucciones de instalación y ejecución
+
+1. Clonar o descargar el repositorio.
+2. Abrir MySQL Workbench.
+3. Ejecutar el archivo `BaseDatos/script_restaurante.sql` en un entorno de prueba.
+4. Configurar las credenciales locales de conexión a MySQL.
+5. Abrir la solución del proyecto en Visual Studio.
+6. Restaurar los paquetes NuGet.
+7. Compilar la solución.
+8. Presionar F5 para ejecutar el sistema.
+
+## Usuarios de prueba
+
+| Rol | Usuario o correo | Contraseña de prueba |
+|---|---|---|
+| Administrador | Completar | Completar |
+| Cliente 1 | Completar | Completar |
+| Cliente 2 | Completar | Completar |
+
+## Pruebas realizadas
+
+Se realizaron 28 casos de prueba:
+
+- Pruebas satisfactorias: 27.
+- Pruebas no satisfactorias: 1.
+- Porcentaje de cumplimiento de las pruebas: 96,43 %.
+
+La incidencia pendiente corresponde a la generación de facturas en reservas sin platillos.
+
+## Documentación
+
+La documentación del proyecto incluye el manual técnico, manual de usuario, diccionario de datos, diagrama entidad-relación y casos de prueba.
+
+## Repositorio
+
+https://github.com/salazarsusety61-cloud/ReservasRestauranteElSaborDeNidia_SusetyRodriguez
+
+## Autora
+
+Susety Rodríguez Salazar.
+
+Proyecto académico de Programación II, 2026.
